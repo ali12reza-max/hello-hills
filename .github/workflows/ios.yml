@@ -18,22 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm ci && npm run sync
-      - name: Build for the simulator
-        run: |
-          xcodebuild -version
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
-      - name: Open it on a simulated iPhone
-        run: |
-          id=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl bootstatus "$id" -b
-          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$id" io.github.ali12rezamax.runflyjump
-          mkdir -p shots; sleep 25; xcrun simctl io "$id" screenshot shots/1.png
-          sleep 3; xcrun simctl io "$id" screenshot shots/2.png
-          xcrun simctl spawn "$id" launchctl list | grep runflyjump
-          cmp -s shots/1.png shots/2.png && { echo "The picture is not moving"; exit 1; } || true
+      - run: ./test-ios.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.mac }}', path: app/shots, if-no-files-found: ignore }

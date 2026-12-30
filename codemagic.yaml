@@ -1,0 +1,15 @@
+# Tests the iPhone app on Codemagic. Builds start only by hand, to save the free minutes.
+workflows:
+  iphone-test:
+    name: iPhone test
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    working_directory: app
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Build the app and open it on a simulated iPhone
+        script: ./test-ios.sh
+    artifacts:
+      - app/shots/*.png
