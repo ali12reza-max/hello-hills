@@ -10,6 +10,7 @@ body{margin:0;overflow:hidden;background:#1d7f8c;color:#fff;font:italic 800 20px
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #hud{position:fixed;top:calc(12px + var(--t));left:14px;right:124px;pointer-events:none;text-shadow:0 2px 8px #0009;font-size:24px}#hud b{font-size:30px}#hearts{display:flex;gap:5px;margin:0 0 6px}#hearts i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0 42%,#6b4022 46%);box-shadow:0 2px 6px #0007}#hearts i.off{opacity:.25}
+#score{font-size:26px}#combo{color:#ffd23c}#looks{display:flex;align-items:center;gap:12px;font-size:22px}#looks button{height:46px;border-radius:14px;background:#ffffff2e;padding:0 14px}#looks button:disabled{opacity:.3}#lkname{width:200px;white-space:nowrap}#ends{display:flex;gap:10px}#home{height:52px;padding:0 26px;border-radius:16px;background:#ffffff2e;font-size:23px}
 #track{height:8px;max-width:230px;margin-top:8px;border-radius:5px;background:#0006;overflow:hidden}#track i{display:block;height:100%;width:0;background:#ffd23c}
 #tools{position:fixed;top:calc(12px + var(--t));right:14px;display:flex;gap:8px}.r{width:46px;height:46px;border-radius:14px;background:#0c2a2fcc;font-size:22px;font-style:normal}
 #say{position:fixed;left:12px;right:12px;top:22%;text-align:center;font-size:clamp(46px,14vw,100px);line-height:.9;text-shadow:0 4px 0 #0c2a2f,0 6px 24px #0009;opacity:0;transform:scale(1.4) rotate(-4deg);transition:.16s;pointer-events:none}#say small{display:block;font-size:.42em;margin-top:.3em}#say.on{opacity:1;transform:rotate(-3deg)}
@@ -19,10 +20,11 @@ h1{margin:0 0 auto;font-size:clamp(76px,25vw,180px);line-height:.76;text-align:c
 #res{font-size:27px;text-align:center;text-shadow:0 2px 10px #000b}#res big{display:block;font-size:46px;color:#ffd23c;font-style:normal}#play{width:min(340px,86vw);height:74px;border-radius:22px;background:#ff6a2b;font-size:38px;box-shadow:0 5px 0 #a83a0c}#play:disabled{opacity:.6}
 #pick{display:flex;align-items:center;gap:12px;font-size:25px;text-align:center}#pick button{width:54px;height:54px;border-radius:16px;background:#ffffff2e;font-size:32px}#pick button:disabled{opacity:.3}#pick div{min-width:190px}#share{height:52px;padding:0 26px;border-radius:16px;background:#ffffff2e;font-size:23px}
 @media(max-height:430px){h1{font-size:52px}h1 br{display:none}#menu{gap:8px;padding-top:14px}#play{height:54px}}
+#res.top{position:absolute;left:18px;top:calc(22px + var(--t))}#pot.far{background:radial-gradient(circle at 50% 54%,#0000 0 27vmin,#0b0d14f2 44vmin)}h1{font-size:min(21vw,130px);word-spacing:.1em}
 </style></head><body><canvas id="c" aria-label="Coco Man game"></canvas>
 <div id="pot"></div><div id="sheet"></div>
-<div id="hud"><div id="hearts"><i></i><i></i><i></i></div><div>🥤 <b id="served">0</b> &nbsp; 🥥 <b id="nuts">0</b></div><div id="track"><i></i></div></div>
+<div id="hud"><div id="hearts"><i></i><i></i><i></i></div><div>🥤 <b id="served">0</b> &nbsp; 🥥 <b id="nuts">0</b></div><div><b id="score">0</b> <b id="combo"></b></div><div id="track"><i></i></div></div>
 <div id="say" role="status"></div>
-<div id="menu"><h1>Coco<br>Man</h1><div id="res"></div><div id="pick"><button id="less" aria-label="Earlier level">‹</button><div id="lv"></div><button id="more" aria-label="Later level">›</button></div><button id="play" disabled>Loading…</button><button id="share">Share</button></div>
+<div id="menu"><h1>Coco Man</h1><div id="res"></div><div id="pick"><button id="less" aria-label="Earlier level">‹</button><div id="lv"></div><button id="more" aria-label="Later level">›</button></div><div id="looks"><button id="lkprev" aria-label="Look before">‹</button><button id="lkname"></button><button id="lknext" aria-label="Next look">›</button></div><button id="play" disabled>Loading…</button><div id="ends"><button id="home">Menu</button><button id="share">Share</button></div></div>
 <div id="tools"><button class="r" id="snd" aria-label="Sound">🔊</button><button class="r" id="pause" aria-label="Pause">II</button></div>
-<script type="module" src="game.js?v=1"></script></body></html>
+<script type="module" src="game.js?v=3"></script></body></html>
