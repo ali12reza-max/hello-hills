@@ -250,7 +250,7 @@ function grow(){
 // The trip: countries not in the passport yet come first, always in the same order
 let route=[],leg=0,goTo=null;
 function plan(){const been=new Set(save.been);let left=LANDS.filter(L=>!been.has(L.code));if(!left.length)left=[...LANDS].sort(()=>R()-.5);if(goTo){left=[goTo,...left.filter(L=>L!==goTo)]}route=[...left,...LANDS.filter(L=>!left.includes(L))];leg=0}
-function stamp(){const L=route[leg%route.length];if(quiet||state!=='play'||save.been.includes(L.code))return'';save.been.push(L.code);const n=save.been.length;keep();if(n===LANDS.length){got+=2000;return'The whole world! +2,000 coins'}if(n%10===0){got+=50;return n+' countries! +50 coins'}return''}
+function stamp(){const L=route[leg%route.length];if(quiet||state!=='play'||save.been.includes(L.code))return'';save.been.push(L.code);const n=save.been.length;keep();if(n===LANDS.length){got+=2000;return'The whole world! +2,000 coins'}if(n%5===0){got+=50;return n+' countries! +50 coins'}return''}
 function begin(n){plan();
  for(const p of pieces)p.b=-1e9;for(const o of obs)o.gone=1;for(const c of coins)c.gone=1;zones=[];s=0;genS=0;genStage=n;genKind=0;stage=n;mode='run';x=0;y=0;vy=0;lane=1;v=speedOf(n)*.8;score=0;got=0;ts=1;slide=0;ground=true;air=0;buf=0;jumps=0;deadT=0;shield=0;magnet=0;near=0;record=false;fold=0;combo=0;comboT=0;heli=0;shotT=-1;for(const m of BITS)m.visible=false;body.rotation.set(0,0,0);grow();cityReset();theme(route[0])}
 
@@ -273,10 +273,11 @@ let closet=false,shake=0,bestStage=1,last5=null,target=null;
 function aimScore(){const c=[];if(save.rival&&save.rival.s>score)c.push(save.rival);else for(const q of[...save.scores,...top.filter(q=>q.n!==save.name)])if(q.s>score)c.push(q);target=c.sort((a,b)=>a.s-b.s)[0]||null}
 function enter(z){
  mode=z.k==='boss'?'run':z.k;if(heli===1){heli=3;heliT=0}if(z.k==='boss'){heli=1;heliHp=3;heliT=0}save.seen[z.k]=(save.seen[z.k]||0)+1;
- // every part of a stage is a new country
- if(z.a>0){leg++;theme(route[leg%route.length]);if(z.n!==stage){stage=z.n;if(!quiet&&stage>save.stage)save.stage=stage;keep();sfx.win()}flash()}
+ // every stage is a new country
+ const up=z.n!==stage;if(up){leg++;theme(route[leg%route.length]);stage=z.n;if(!quiet&&stage>save.stage)save.stage=stage;keep();sfx.win();flash()}
  const won=stamp(),kn=save.seen[z.k]<4;if(won){sfx.win();for(let i=0;i<3;i++)burst(x,y+1.500,-s-3,12,9,.1,goldM)}
- say(route[leg%route.length].name,won||(z.k==='boss'?'Grab 3 rockets to shoot it down':kn?z.k==='run'?'Swipe left, right, up, down':z.k==='fly'?'Tap to flap, swipe left and right':'Tap to jump, swipe left and right':z.k==='run'&&z.n>1?'Stage '+z.n+', faster!':{run:'Run',fly:'Fly',jump:'Jump'}[z.k]));
+ const tip=z.k==='boss'?'Grab 3 rockets to shoot it down':kn?{run:'Swipe left, right, up, down',fly:'Tap to flap, swipe left and right',jump:'Tap to jump, swipe left and right'}[z.k]:'',land=route[leg%route.length].name;
+ if(z.k==='run')say(land,won||(up?'Level '+stage+', faster!':tip||'Level '+stage));else say({fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],tip);
  if(z.k==='fly'){vy=12;ground=false;flapT=0;sfx.flap()}if(mode!=='run')slide=0}
 let zone=null;
 function update(dt){
@@ -335,8 +336,8 @@ function flash(){const e=$('flash');e.classList.remove('go');void e.offsetWidth;
 let sayT=0;function say(a,b){if(quiet)return;const e=$('say');e.textContent=a;if(b){const m=document.createElement('small');m.textContent=b;e.append(m)}e.classList.add('on');sayT=b?1.900:1.050}
 function hud(){const m=state!=='play'&&!(state==='over'&&deadT<.9);$('menu').hidden=!m||closet;$('tools').style.display=$('passb').style.display=closet?'none':'';if(!m)$('passb').style.display='none';$('hud').style.visibility=m?'hidden':'';$('pause').style.display=state==='play'?'':'none';$('on').style.display=save.mute?'none':'';$('off').style.display=save.mute?'':'none';if(!m)return;
  const over=state==='over',p=state==='pause';$('play').textContent=p?'Continue':over?'Again':'Play';document.querySelector('#menu h1').style.display=over||p?'none':'';$('menu').style.background=over||p?'#0a0c12a6':'';
- const cell=(l,q,n)=>`<div class="${n?'new':''}">${l}<b>${q.toLocaleString()}</b></div>`;$('res').innerHTML=over?cell('Stage',stage,stage>bestStage)+cell(record?'New best!':'Score',Math.round(score),record)+cell('Coins',save.coins):save.best?cell('Best stage',save.stage)+cell('Best score',save.best)+cell('Coins',save.coins):'';
- $('pick').style.display=p||save.stage<2?'none':'';$('from').textContent='Stage '+save.from;$('pass').textContent=`Passport ${save.been.length} / ${LANDS.length}`;$('pass').style.display=p?'none':'';$('less').disabled=save.from<=1;$('more').disabled=save.from>=save.stage;
+ const cell=(l,q,n)=>`<div class="${n?'new':''}">${l}<b>${q.toLocaleString()}</b></div>`;$('res').innerHTML=over?cell('Level',stage,stage>bestStage)+cell(record?'New best!':'Score',Math.round(score),record)+cell('Coins',save.coins):save.best?cell('Best level',save.stage)+cell('Best score',save.best)+cell('Coins',save.coins):'';
+ $('pick').style.display=p||save.stage<2?'none':'';$('from').textContent='Level '+save.from;$('pass').textContent=`Passport ${save.been.length} / ${LANDS.length}`;$('pass').style.display=p?'none':'';$('less').disabled=save.from<=1;$('more').disabled=save.from>=save.stage;
  $('row').style.display=p?'none':'';const k=SKINS[save.skin],can=SKINS.some((q,i)=>!save.own.includes(i)&&q[1]<=save.coins);$('dot').style.background=k[2];$('skint').textContent=can?'New outfit!':'Outfits';$('skin').className=can?'can':'';$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=over?save.name?rank:'Write a nickname to join the world list':save.rival?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('share').hidden=!save.best}
 // Keeps the worst words out of nicknames, also when written with numbers. The owner can delete any others.
 const RUDE=/fuck|shit|cunt|nigg|fagg|bitch|whore|slut|rape|nazi|hitler|porn|penis|vagina|dick|pussy|fitte|hore|kuk|faen|jævl/i;
@@ -370,7 +371,7 @@ function shutCloset(){closet=false;$('closet').hidden=true;dress();zone=null;beg
 $('skin').onclick=openCloset;$('oshut').onclick=shutCloset;const turn=d=>{look=(look+d+SKINS.length)%SKINS.length;sfx.swish();showOutfit()};$('oless').onclick=()=>turn(-1);$('omore').onclick=()=>turn(1);
 $('buy').onclick=()=>{const k=SKINS[look];if(!save.own.includes(look)){if(save.coins<k[1])return;save.coins-=k[1];save.own.push(look);v=0;for(let i=0;i<3;i++)burst(0,1.500,-s,14,9,.09,goldM);sfx.win();buzz('HEAVY')}else sfx.coin();save.skin=look;keep();showOutfit()};
 $('snd').onclick=e=>{save.mute=!save.mute;wake();if(out)out.gain.value=save.mute?0:.4;keep();hud();e.currentTarget.blur()};
-$('share').onclick=async()=>{const o=state==='over',text=`🏃🪽 I reached stage ${o?stage:save.stage} in Run Fly Jump with ${(o?Math.round(score):save.best).toLocaleString()} points! Can you beat me?`,url='https://ali12reza-max.github.io/hello-hills/rush/?'+new URLSearchParams({n:save.name||'Friend',s:o?Math.round(score):save.best}),done=t=>{$('share').textContent=t;setTimeout(()=>$('share').textContent='Share',1600)};
+$('share').onclick=async()=>{const o=state==='over',text=`🏃🪽 I reached level ${o?stage:save.stage} in Run Fly Jump with ${(o?Math.round(score):save.best).toLocaleString()} points! Can you beat me?`,url='https://ali12reza-max.github.io/hello-hills/rush/?'+new URLSearchParams({n:save.name||'Friend',s:o?Math.round(score):save.best}),done=t=>{$('share').textContent=t;setTimeout(()=>$('share').textContent='Share',1600)};
  try{const P=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Share;if(P){await P.share({text,url});return}if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError'||/cancel/i.test(e?.message||''))return}
  try{await navigator.clipboard.writeText(text+'\n'+url);done('Copied!')}catch(e){done('Could not copy')}};
 // A swipe acts as soon as the finger has moved far enough; a touch that stays put is a tap. In the air modes every touch counts at once.
@@ -400,7 +401,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000,dt=Math.m
   else if(state==='play'||state==='menu'){acc=Math.min(acc+dt,.1);while(acc>1/120){acc-=1/120;if(state==='menu'){quiet=true;const c=got;state='play';bot();update(1/120);got=c;if(state==='over'){state='menu';zone=null;begin(1)}else state='menu';quiet=false}else update(1/120);if(state==='over')break}}
   else if(state==='over'){deadT+=dt;time+=dt;if(y>0||mode!=='run'){vy-=G*dt*.6;y=Math.max(mode==='run'?0:-14,y+vy*dt*.6)}if(deadT>=.9&&deadT-dt<.9)hud()}
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');music();draw(dt);
-  if(state==='play'){if(target&&score>target.s){if(target===save.rival){say('You beat '+target.n+'!','');sfx.win();save.rival=null;keep()}else if(time-passT>5){passT=time;say('New place!',target.n?'You passed '+target.n:'')}aimScore()}$('beat').textContent=target?`Beat ${target.n||'Player'} ${target.s.toLocaleString()}`:'';$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent=here.name;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
+  if(state==='play'){if(target&&score>target.s){if(target===save.rival){say('You beat '+target.n+'!','');sfx.win();save.rival=null;keep()}else if(time-passT>5){passT=time;say('New place!',target.n?'You passed '+target.n:'')}aimScore()}$('beat').textContent=target?`Beat ${target.n||'Player'} ${target.s.toLocaleString()}`:'';$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent='Level '+stage+' · '+here.name;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
  }catch(e){console.error(e)}}
 ready.then(()=>{FLAGS.src='flags.webp?v=1';dpr=Math.min(devicePixelRatio||1,2);size();dress();begin(1);hud();requestAnimationFrame(frame)});
 // Small handle for checking the game by script.
