@@ -1,25 +1,30 @@
 # App Store text (draft)
 
-- Name: Foxbolt (check that it is free in App Store Connect)
-- Subtitle: Swipe. Smash. Survive.
+- Name: Run Fly Jump (check that it is free in App Store Connect)
+- Subtitle: 3D city runner
 - Category: Games (Action, Casual)
 - Price: Free, no ads, no purchases
-- Keywords: action,arcade,swipe,dash,smash,boss,fox,offline,one hand,fast,roguelike,casual
-- Age rating answers: cartoon or fantasy violence, mild; everything else, none
+- Keywords: runner,endless,3d,flappy,wings,rooftop,parkour,city,helicopter,arcade,fast,leaderboard,offline
+- Age rating answers: cartoon or fantasy violence, mild; user-generated content, yes (nicknames only); everything else, none
 - Privacy policy: https://ali12reza-max.github.io/hello-hills/privacy.html
 - Support: https://github.com/ali12reza-max/hello-hills/issues
-- App privacy answer: Data Not Collected
+- App privacy answers: collects User ID (nickname and a random number) and Gameplay Content (best score and stage), for App Functionality only, not used for tracking. Players who leave the nickname empty send nothing.
+- Pictures: `store/`
 
 ## Description
 
-Swipe to shoot across the arena like lightning and smash everything in your way.
+Run through the traffic. Grow wings and fly through the glass. Jump from roof to roof. Then shoot down the helicopter.
 
-- One finger. Swipe to dash, hold to slow down time and aim.
-- Every smash gives you a new dash. How long can you keep the chain going?
-- Pick random powers, so no two rounds are the same.
-- Beat three giant bosses: the King, the Eye and the Bull.
-- Fill the bar and go into FURY.
-- Survive meteors, lasers, lava, swarms and lights out.
-- Play the daily challenge: the same waves for everyone, every day.
-- Unlock five heroes.
-- Works without internet. No ads, no accounts, no tracking.
+- Three ways to move in one game: run, fly and jump.
+- Every stage is faster than the last.
+- Dodge bombs and grab three rockets to beat the helicopter boss.
+- Change lane at the last moment for close-call points.
+- Choose your camera: behind or from the side.
+- Write a nickname and climb the world list.
+- Send friends your score and dare them to beat it.
+- Music that changes with every part of the city.
+- Plays without internet too. No ads, no accounts, no tracking.
+
+## Note for Apple's reviewer
+
+No login is needed. Nicknames on the world list are filtered in the app, players can report one from the Scores screen, and the owner removes reported names.

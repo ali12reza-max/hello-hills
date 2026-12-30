@@ -1,6 +1,6 @@
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 import{band}from'./music.js?v=3';
-import{world as net}from'./world.js?v=4';
+import{world as net}from"./world.js?v=4";
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
 let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,ids:{},cam:0,seen:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('runflyjump')||'{}'))}catch(e){}
@@ -247,11 +247,13 @@ function hud(){const m=state!=='play'&&!(state==='over'&&deadT<.9);$('menu').hid
  const cell=(l,q,n)=>`<div class="${n?'new':''}">${l}<b>${q.toLocaleString()}</b></div>`;$('res').innerHTML=over?cell('Stage',stage,stage>bestStage)+cell(record?'New best!':'Score',Math.round(score),record)+cell('Coins',save.coins):save.best?cell('Best stage',save.stage)+cell('Best score',save.best)+cell('Coins',save.coins):'';
  $('pick').style.display=p||save.stage<2?'none':'';$('from').textContent='Stage '+save.from;$('less').disabled=save.from<=1;$('more').disabled=save.from>=save.stage;
  $('row').style.display=p?'none':'';const k=SKINS[save.skin],nx=SKINS.findIndex((q,i)=>!save.own.includes(i));$('dot').style.background=k[2];$('skint').textContent=nx>0&&save.coins>=SKINS[nx][1]?`Get ${SKINS[nx][0]}`:nx>0&&save.own.length===1?`${save.coins}/${SKINS[nx][1]} coins`:k[0];$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=over?save.name?rank:'Write a nickname to join the world list':save.rival?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('cam').textContent='Camera: '+(save.cam?'Side':'Behind');$('share').hidden=!save.best}
-const clean=t=>String(t||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);
+// Keeps the worst words out of nicknames, also when written with numbers. The owner can delete any others.
+const RUDE=/fuck|shit|cunt|nigg|fagg|bitch|whore|slut|rape|nazi|hitler|porn|penis|vagina|dick|pussy|fitte|hore|kuk|faen|jævl/i;
+const clean=t=>{const n=String(t||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);return RUDE.test(n.toLowerCase().replace(/[ _.-]/g,'').replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[c]))?'':n};
 try{const q=new URLSearchParams(location.search),n=clean(q.get('n')),p=Math.floor(+q.get('s'));if(p>0&&p<1e9){save.rival={n:n||'Friend',s:p};keep()}if(location.search)history.replaceState(null,'',location.pathname)}catch(e){}
 let top=[],tab='world',passT=-9,rank='';
 const newId=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
-const loadTop=()=>net.top().then(t=>{top=t;return t});
+const loadTop=()=>net.top().then(t=>{for(const q of t)q.n=clean(q.n)||'Player';top=t;return t});
 loadTop().catch(()=>{});
 // Each nickname on this phone has its own place in the world. Without a nickname nothing is sent.
 let sending=false;async function submit(){const n=save.name;if(!n||sending)return;const me=save.ids[n]||={id:newId(),best:0,sent:0,g:1};if(last5&&last5.n===n&&last5.s>me.best){me.best=last5.s;me.g=last5.g}keep();if(me.best<=me.sent)return;sending=true;const b=me.best;

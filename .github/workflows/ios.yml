@@ -9,7 +9,9 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    # Several kinds of Mac are tried, because GitHub sometimes has none of one kind free.
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     defaults: { run: { working-directory: app } }
     steps:
@@ -27,11 +29,11 @@ jobs:
           id=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$id" io.github.ali12rezamax.foxbolt
+          xcrun simctl launch "$id" io.github.ali12rezamax.runflyjump
           mkdir -p shots; sleep 25; xcrun simctl io "$id" screenshot shots/1.png
           sleep 3; xcrun simctl io "$id" screenshot shots/2.png
-          xcrun simctl spawn "$id" launchctl list | grep foxbolt
+          xcrun simctl spawn "$id" launchctl list | grep runflyjump
           cmp -s shots/1.png shots/2.png && { echo "The picture is not moving"; exit 1; } || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: shots, path: app/shots, if-no-files-found: ignore }
+        with: { name: 'shots-${{ matrix.mac }}', path: app/shots, if-no-files-found: ignore }

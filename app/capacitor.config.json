@@ -1,7 +1,7 @@
 {
-  "appId": "io.github.ali12rezamax.foxbolt",
-  "appName": "Foxbolt",
+  "appId": "io.github.ali12rezamax.runflyjump",
+  "appName": "Run Fly Jump",
   "webDir": "www",
-  "backgroundColor": "#0f6f63",
+  "backgroundColor": "#d98a5b",
   "ios": { "contentInset": "never", "scrollEnabled": false }
 }
