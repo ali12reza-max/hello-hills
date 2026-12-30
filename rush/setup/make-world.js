@@ -8,7 +8,7 @@ ca en tower w Ottawa|cf fr baobab t Bangui|td fr baobab s N'Djamena|cl es moai g
 ci fr church t Yamoussoukro|hr hr castle g Zagreb|cu es capitol t La Habana|cy el temple g Λευκωσία|cz cs castle g Praha|dk da windmill g København|dj fr volcano s Djibouti|dm en volcano t Roseau|do es lighthouse t Santo Domingo|ec es volcano t Quito
 sv es volcano t San Salvador|gq es church t Malabo|er ti mosque s ኣስመራ|ee et castle w Tallinn|sz en mountain g Mbabane|et am obelisk g አዲስ አበባ|fj en lighthouse t Suva|fi fi church w Helsinki|ga fr tower t Libreville|gm en baobab t Banjul
 ge ka castle g თბილისი|de de tower g Berlin|gh en baobab t Accra|gr el temple g Αθήνα|gd en lighthouse t St. George's|gt es step t Guatemala|gn fr baobab t Conakry|gw pt baobab t Bissau|gy en lighthouse t Georgetown|ht fr castle t Port-au-Prince
-hn es step t Tegucigalpa|hu hu castle g Budapest|is is volcano w Reykjavík|id id stupa t Jakarta|ir fa mosque g تهران|iq ar step s بغداد|ie en castle g Dublin|il he lighthouse g -|it it colosseum g Roma|jm en lighthouse t Kingston
+hn es step t Tegucigalpa|hu hu castle g Budapest|is is volcano w Reykjavík|id id stupa t Jakarta|ir fa mosque g تهران|iq ar step s بغداد|ie en castle g Dublin|it it colosseum g Roma|jm en lighthouse t Kingston
 jo ar temple s عمّان|kz kk skyline g Астана|ke en baobab g Nairobi|ki en lighthouse t Tarawa|kp ko gate g 평양|kr ko gate g 서울|kw ar flame s الكويت|kg ky mountain g Бишкек|la lo stupa t ວຽງຈັນ|lv lv church w Rīga
 lb ar temple g بيروت|ls en mountain g Maseru|lr en lighthouse t Monrovia|ly ar mosque s طرابلس|li de castle w Vaduz|lt lt castle g Vilnius|lu fr castle g Luxembourg|mg fr baobab t Antananarivo|mw en mountain t Lilongwe|my ms twin t Kuala Lumpur
 mv en lighthouse t Malé|ml fr mosque s Bamako|mt mt church g Valletta|mh en lighthouse t Majuro|mr ar mosque s نواكشوط|mu fr mountain t Port Louis|mx es step g México|fm en lighthouse t Palikir|md ro church g Chișinău|mc fr skyline g Monaco
@@ -23,7 +23,7 @@ vu en volcano t Port Vila|va it church g -|ve es mountain t Caracas|vn vi gate t
 const HI={en:'HELLO',no:'HEI',ja:'こんにちは',fr:'BONJOUR',ar:'مرحبا',pt:'OLÁ',hi:'नमस्ते',fa:'سلام',ur:'سلام',sq:'TUNGJATJETA',ca:'HOLA',es:'HOLA',hy:'Բարև',de:'HALLO',az:'SALAM',bn:'হ্যালো',be:'ПРЫВІТАННЕ',nl:'HALLO',dz:'KUZUZANGPO',bs:'ZDRAVO',ms:'HELO',bg:'ЗДРАВЕЙ',km:'សួស្តី',zh:'你好',hr:'BOK',el:'ΓΕΙΑ',cs:'AHOJ',da:'HEJ',ti:'ሰላም',am:'ሰላም',et:'TERE',fi:'MOI',ka:'გამარჯობა',hu:'SZIA',is:'HALLÓ',id:'HALO',he:'שלום',it:'CIAO',kk:'СӘЛЕМ',ko:'안녕하세요',ky:'САЛАМ',lo:'ສະບາຍດີ',lv:'SVEIKI',lt:'LABAS',mt:'BONĠU',ro:'SALUT',mn:'САЙН УУ',sr:'ЗДРАВО',my:'မင်္ဂလာပါ',ne:'नमस्ते',mk:'ЗДРАВО',pl:'CZEŚĆ',ru:'ПРИВЕТ',sk:'AHOJ',sl:'ŽIVJO',so:'SALAAN',si:'ආයුබෝවන්',sv:'HEJ',tg:'САЛОМ',sw:'JAMBO',th:'สวัสดี',tr:'MERHABA',tk:'SALAM',uk:'ПРИВІТ',uz:'SALOM',vi:'XIN CHÀO'};
 const NAME={ps:'Palestine',mm:'Myanmar',cd:'DR Congo',cg:'Congo',us:'USA',gb:'UK',tr:'Türkiye',va:'Vatican City',ci:'Côte d’Ivoire'};
 const rows=T.split(/[|\n]/).map(r=>r.split(' ')).map(([c,l,k,g,...cap])=>[c,l,k,g,cap.join(' ')]);
-if(rows.length!==195||new Set(rows.map(r=>r[0])).size!==195)throw Error('countries: '+rows.length);
+if(rows.length!==194||new Set(rows.map(r=>r[0])).size!==194)throw Error('countries: '+rows.length);
 const en=new Intl.DisplayNames('en',{type:'region'});
 // After the first eight the order is mixed, always the same, without two of the same landmark in a row
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,rest=rows.slice(8);const out=rows.slice(0,8);

@@ -1,6 +1,6 @@
 // All the countries: what their towns look like, their skies, and the landmarks beside the road.
 import * as THREE from './lib/three.module.min.js';
-import {PLACES} from './places.js?v=1';
+import {PLACES} from './places.js?v=2';
 import {photo,crown,leafMat,treeOf,PEAK} from './photos.js?v=2';
 // sky: low, high, sun, sun strength, ambient, sun direction, window light
 const SKY={
@@ -29,7 +29,7 @@ const TOWN={
  island:{top:[-1,2.500],w:[7,10],l:6.600,roof:'hip',rh:[2.200,3.200],roofs:['#a96251','#d0d7d9','#4c7c79','#917458'],walls:[['#efbbc7','#a4d0c9','#efe4bb','#aec7e1'],['#e0a897','#ccddda','#decb89','#95c0b5'],['#c0dae9','#efd7bb','#e5b4b9','#c6dfc0']]}};
 const IN={usa:'us',city:'ca sg ae qa kw bh mc au kz',nordic:'no se fi is dk ee lv lt by ru',brick:'gb ie nl be nz',paris:'fr',asia:'jp cn kr kp vn mn bt',temple:'th la mm kh id lk np',india:'in pk bd',
  euro:'al ad at ba bg hr cy cz de gr hu it xk li lu mt md me mk pl pt ro sm rs sk si es ch tr ua va am ge az ar uy cl za',
- desert:'af dz sa om ye jo iq sy lb il ps eg ly ma tn mr ml ne td sd dj so ir tm uz tj kg er',latin:'mx gt hn sv ni cr pa co ec pe bo py ve cu do br bz',
+ desert:'af dz sa om ye jo iq sy lb ps eg ly ma tn mr ml ne td sd dj so ir tm uz tj kg er',latin:'mx gt hn sv ni cr pa co ec pe bo py ve cu do br bz',
  africa:'ao bj bw bf bi cm cf cg cd ci gq sz et ga gm gh gn gw ke ls lr mg mw mz na ng rw sn sl ss tz tg ug zm zw'};
 const townOf={};for(const t in IN)for(const c of IN[t].split(' '))townOf[c]=t;
 const GROUND={g:['#6f7f45','#77864c','#677a42'],s:['#cfae7c','#c79f6c','#d6bb8c'],w:['#e9eef3','#e2e9ef','#eef2f5'],t:['#5f8443','#6a8c48','#577c40']},TREE={g:['#6d8a45','#5c7a3c','#7a934c'],s:['#8a9a5a','#93a062','#82955a'],w:['#4d6b50','#567356','#466248'],t:['#6f9a48','#7aa04e','#678f44']};

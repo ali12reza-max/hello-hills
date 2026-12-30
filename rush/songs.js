@@ -15,7 +15,7 @@ const OLD={
  es:{ch:'F F C F',n:'Toreador, from Carmen',by:'Bizet',key:5,flat:1,u:2,bar:16,bpm:120,lead:'brass',beat:'march',abc:'c2d3/2c/A2A2|A3/2G/A3/2_B/A4|_B2G3/2c/A4|F2D3/2G/C4'},
  mx:{ch:'F F F F C C C C F',n:'La Cucaracha',key:5,flat:1,u:2,bar:16,bpm:132,lead:'brass',beat:'latin',abc:'z5CCC|F3A2CCC|F3A3z2|F3FEEDD|C5CCC|E3G2CCC|E3G3z2|c3dc_BAG|F5z3'},
  ca:{n:'Alouette',key:0,u:2,bar:16,bpm:120,lead:'accordion',beat:'polka',abc:'C3DE2E2|DCDEC2G,2|C3DE2E2|DCDEC4|c3de2e2|dcdec2G2|c3de2e2|dcdec4'},
- ru:{ch:'Am Am F Am Am Am F Am',n:'Swan Lake',by:'Tchaikovsky',key:9,minor:1,u:2,bar:16,bpm:112,lead:'reed',beat:'rock',abc:'e4ABcd|e3ce3c|e3AcAFc|A4z4|e4ABcd|e3ce3c|e3AcAFc|A8'},
+ ru:{ch:'Am Am F Am Am Am F Am',n:'Swan Lake',by:'Tchaikovsky',key:9,minor:1,u:2,bar:16,bpm:112,lead:'oboe',beat:'rock',abc:'e4ABcd|e3ce3c|e3AcAFc|A4z4|e4ABcd|e3ce3c|e3AcAFc|A8'},
  ua:{n:'Shchedryk (Carol of the Bells)',by:'Leontovych',key:9,minor:1,u:2,bar:12,bpm:150,lead:'bell',beat:'waltz',abc:'c2BcA2|c2BcA2|c2BcA2|c2BcA2|e2dec2|e2dec2|e2dec2|e2dec2|c2BcA2|c2BcA2|c2BcA2|c2BcA2'},
  cz:{ch:'Em Em Em Am Em Am Em B Em',n:'The Moldau',by:'Smetana',key:4,minor:1,sharp:1,u:2,bar:12,bpm:116,lead:'fiddle',beat:'jig',abc:'z5B,|E2^FG2A|B3B3|c3c3|B6|A3A2A|G3G3|^F3^F2^F|E5z'},
  cn:{n:'Jasmine Flower',key:0,drone:1,u:2,bar:16,bpm:112,lead:'erhu',beat:'taiko',abc:'E2EGAccA|G2GAG4|E2EGAccA|G2GAG4|G2G2G2EG|A2A2G4|E2DEG2ED|C2CDC4|EDCED3E|G2AcG4|D2EGDECA,|G,4A,2C2|D3ECDCA,|G,8'},
@@ -31,7 +31,7 @@ const STYLE={
  arab:['hijaz',116,'oud','arab',[],['2 2 1 1 2 4 4','4 2 2 2 2 4','3 1 2 2 4 4','2 1 1 2 2 6 2']],
  india:['raga',118,'sitar','dhol',[],['2 2 2 2 2 2 4','4 2 2 3 1 4','1 1 2 2 2 4 4','6 2 2 2 4']],
  asia:['penta',114,'koto','taiko',[],['4 2 2 4 4','2 2 4 2 2 4','6 2 8','2 2 2 2 8']],
- temple:['pelog',118,'bell','gong',[],['2 2 2 2 2 2 2 2','4 2 2 4 4','2 2 4 2 2 4']],
+ temple:['pelog',118,'gamelan','gong',[],['2 2 2 2 2 2 2 2','4 2 2 4 4','2 2 4 2 2 4']],
  latin:['minor',124,'brass','latin',[0,3,4,0],['3 3 4 2 4','2 3 3 2 2 4','3 3 2 2 2 4']],
  andes:['minpenta',116,'pan','polka',[0,2,0,4],['2 1 1 2 2 2 2 4','4 2 2 4 4','2 2 4 2 1 1 4']],
  samba:['major',126,'flute','samba',[0,5,1,4],['2 1 2 1 2 2 2 4','3 3 2 3 3 2','1 2 1 2 2 4 4']],
@@ -39,7 +39,7 @@ const STYLE={
  africa:['penta',122,'kalimba','africa',[0,3,4,0],['3 3 2 3 3 2','2 2 2 3 3 4','3 3 4 2 4','1 1 2 2 2 4 4']],
  island:['major',116,'steel','island',[0,3,4,3],['3 3 2 4 4','2 2 2 2 4 4','3 1 4 3 1 4']]};
 const KIND={city:'pop',usa:'country',nordic:'nordic',euro:'europe',brick:'europe',paris:'europe',desert:'arab',india:'india',asia:'asia',temple:'temple',latin:'latin',africa:'africa',island:'island'};
-const SPECIAL={samba:'br',tango:'ar uy',andes:'pe bo ec cl',balkan:'gr tr rs bg mk al ba me ro md hu hr am ge az cy il',arab:'eg ae qa bh kw sa',asia:'sg tw hk',latin:'co ve cu do pa cr',country:'au nz',africa:'za ng'};
+const SPECIAL={samba:'br',tango:'ar uy',andes:'pe bo ec cl',balkan:'gr tr rs bg mk al ba me ro md hu hr am ge az cy',arab:'eg ae qa bh kw sa',asia:'sg tw hk',latin:'co ve cu do pa cr',country:'au nz',africa:'za ng'};
 const HOW={pop:'City beat',country:'Country',nordic:'Northern folk',europe:'European folk',balkan:'Balkan dance',arab:'Arabic style',india:'Indian style',asia:'Asian style',temple:'Temple bells',latin:'Latin',andes:'Andes folk',samba:'Samba',tango:'Tango',africa:'African rhythm',island:'Island'};
 function read(o){const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},notes=[];let t=0;for(const[,acc,l,oct,num,div]of o.abc.matchAll(/([\^_]?)([A-Ga-gz])([,']*)(\d*)((?:\/\d*)?)/g)){const len=(+num||1)/(div?+div.slice(1)||2:1)*o.u;if(l!=='z')notes.push([t,N[l.toUpperCase()]+(l>'Z'?12:0)+(acc==='^'?1:acc==='_'?-1:0)+(oct.match(/'/g)||[]).length*12-(oct.match(/,/g)||[]).length*12,len]);t+=len}
  return{...o,notes,len:t,scale:o.minor?M.minor:M.major}}

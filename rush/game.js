@@ -1,8 +1,8 @@
-import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=5';
+import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=6';
 import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=2';
 import * as THREE from './lib/three.module.min.js';
-import{band}from'./music.js?v=7';
-import {songOf} from './songs.js?v=2';
+import{band}from'./music.js?v=8';
+import {songOf} from './songs.js?v=3';
 import{world as net}from"./world.js?v=4";
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
 let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,ids:{},seen:{},been:[]};
@@ -250,6 +250,7 @@ function grow(){
 }
 // The trip: countries not in the passport yet come first, always in the same order
 let route=[],leg=0,goTo=null;
+save.been=save.been.filter(c=>LANDS.some(L=>L.code===c));
 function plan(){const been=new Set(save.been);let left=LANDS.filter(L=>!been.has(L.code));if(!left.length)left=[...LANDS].sort(()=>R()-.5);if(goTo){left=[goTo,...left.filter(L=>L!==goTo)]}route=[...left,...LANDS.filter(L=>!left.includes(L))];leg=0}
 function stamp(){const L=route[leg%route.length];if(quiet||state!=='play'||save.been.includes(L.code))return'';save.been.push(L.code);const n=save.been.length;keep();if(n===LANDS.length){got+=2000;return'The whole world! +2,000 coins'}if(n%5===0){got+=50;return n+' countries! +50 coins'}return''}
 function begin(n){plan();
@@ -409,7 +410,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000,dt=Math.m
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');music();draw(dt);
   if(state==='play'){if(target&&score>target.s){if(target===save.rival){say('You beat '+target.n+'!','');sfx.win();save.rival=null;keep()}else if(time-passT>5){passT=time;say('New place!',target.n?'You passed '+target.n:'')}aimScore()}$('beat').textContent=target?`Beat ${target.n||'Player'} ${target.s.toLocaleString()}`:'';$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent='Level '+stage+' · '+here.name;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
  }catch(e){console.error(e)}}
-ready.then(()=>{FLAGS.src='flags.webp?v=1';dpr=Math.min(devicePixelRatio||1,2);size();dress();begin(1);hud();requestAnimationFrame(frame)});
+ready.then(()=>{FLAGS.src='flags.webp?v=2';dpr=Math.min(devicePixelRatio||1,2);size();dress();begin(1);hud();requestAnimationFrame(frame)});
 // Small handle for checking the game by script.
 window.rfj={save,info:()=>({state,mode,stage,s:Math.round(s),y:+y.toFixed(1),score:Math.round(score),got,heli,heliHp,combo,calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),
  run(n,maxStages=1){quiet=true;const keepSave=JSON.stringify(save);state='play';zone=null;begin(n);let t=0;while(state==='play'&&stage<n+maxStages&&t<400){bot();update(1/120);t+=1/120}const r={n,ok:state==='play',t:Math.round(t),mode,why,at:stage,s:Math.round(s),frac:+((s-zone.a)/(zone.b-zone.a)).toFixed(2)};Object.assign(save,JSON.parse(keepSave));quiet=false;state='menu';zone=null;begin(1);hud();return r},
