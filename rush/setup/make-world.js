@@ -1,0 +1,40 @@
+// Makes ../places.js and ../flags.webp. Needs: npm i flag-icons playwright; FLAGS=<folder with the 4x3 svg flags>
+// One line per country (193 UN members and 2 observers): code, language of the greeting, landmark, ground, capital
+const T=`us en liberty g Washington|no no stave w Oslo|jp ja pagoda g 東京|fr fr eiffel g Paris|gb en bigben g London|eg ar pyramid s القاهرة|br pt sugarloaf t Brasília|in hi taj g दिल्ली
+af fa mountain s کابل|al sq castle g Tirana|dz ar mosque s الجزائر|ad ca mountain w Andorra|ao pt tower t Luanda|ag en lighthouse t St. John's|ar es obelisk g Buenos Aires|am hy mountain g Երևան|au en opera g Canberra|at de church w Wien
+az az flame g Bakı|bs en lighthouse t Nassau|bh ar skyline s المنامة|bd bn mosque t ঢাকা|bb en lighthouse t Bridgetown|by be castle g Мінск|be nl church g Brussel|bz en step t Belmopan|bj fr baobab t Porto-Novo|bt dz mountain g Thimphu
+bo es mountain g Sucre|ba bs mosque g Sarajevo|bw en baobab s Gaborone|bn ms mosque t Bandar Seri Begawan|bg bg church g София|bf fr baobab s Ouagadougou|bi fr mountain t Gitega|cv pt volcano t Praia|kh km angkor t Phnom Penh|cm fr volcano t Yaoundé
+ca en tower w Ottawa|cf fr baobab t Bangui|td fr baobab s N'Djamena|cl es moai g Santiago|cn zh gate g 北京|co es church t Bogotá|km fr volcano t Moroni|cg fr tower t Brazzaville|cd fr volcano t Kinshasa|cr es volcano t San José
+ci fr church t Yamoussoukro|hr hr castle g Zagreb|cu es capitol t La Habana|cy el temple g Λευκωσία|cz cs castle g Praha|dk da windmill g København|dj fr volcano s Djibouti|dm en volcano t Roseau|do es lighthouse t Santo Domingo|ec es volcano t Quito
+sv es volcano t San Salvador|gq es church t Malabo|er ti mosque s ኣስመራ|ee et castle w Tallinn|sz en mountain g Mbabane|et am obelisk g አዲስ አበባ|fj en lighthouse t Suva|fi fi church w Helsinki|ga fr tower t Libreville|gm en baobab t Banjul
+ge ka castle g თბილისი|de de tower g Berlin|gh en baobab t Accra|gr el temple g Αθήνα|gd en lighthouse t St. George's|gt es step t Guatemala|gn fr baobab t Conakry|gw pt baobab t Bissau|gy en lighthouse t Georgetown|ht fr castle t Port-au-Prince
+hn es step t Tegucigalpa|hu hu castle g Budapest|is is volcano w Reykjavík|id id stupa t Jakarta|ir fa mosque g تهران|iq ar step s بغداد|ie en castle g Dublin|il he lighthouse g -|it it colosseum g Roma|jm en lighthouse t Kingston
+jo ar temple s عمّان|kz kk skyline g Астана|ke en baobab g Nairobi|ki en lighthouse t Tarawa|kp ko gate g 평양|kr ko gate g 서울|kw ar flame s الكويت|kg ky mountain g Бишкек|la lo stupa t ວຽງຈັນ|lv lv church w Rīga
+lb ar temple g بيروت|ls en mountain g Maseru|lr en lighthouse t Monrovia|ly ar mosque s طرابلس|li de castle w Vaduz|lt lt castle g Vilnius|lu fr castle g Luxembourg|mg fr baobab t Antananarivo|mw en mountain t Lilongwe|my ms twin t Kuala Lumpur
+mv en lighthouse t Malé|ml fr mosque s Bamako|mt mt church g Valletta|mh en lighthouse t Majuro|mr ar mosque s نواكشوط|mu fr mountain t Port Louis|mx es step g México|fm en lighthouse t Palikir|md ro church g Chișinău|mc fr skyline g Monaco
+mn mn mountain g Улаанбаатар|me sr mountain g Podgorica|ma ar mosque s الرباط|mz pt lighthouse t Maputo|mm my stupa t နေပြည်တော်|na en baobab s Windhoek|nr en lighthouse t Yaren|np ne mountain w काठमाडौं|nl nl windmill g Amsterdam|nz en tower g Wellington
+ni es volcano t Managua|ne fr mosque s Niamey|ng en skyline t Abuja|mk mk castle g Скопје|om ar mosque s مسقط|pk ur mosque g اسلام آباد|pw en lighthouse t Ngerulmud|ps ar mosque g -|pa es skyline t Panamá|pg en volcano t Port Moresby
+py es church g Asunción|pe es step g Lima|ph en volcano t Manila|pl pl castle g Warszawa|pt pt lighthouse g Lisboa|qa ar skyline s الدوحة|ro ro castle g București|ru ru onion w Москва|rw fr volcano t Kigali|kn en volcano t Basseterre
+lc en volcano t Castries|vc en volcano t Kingstown|ws en lighthouse t Apia|sm it castle g San Marino|st pt mountain t São Tomé|sa ar skyline s الرياض|sn fr baobab s Dakar|rs sr church g Београд|sc en lighthouse t Victoria|sl en lighthouse t Freetown
+sg en skyline t Singapore|sk sk castle g Bratislava|si sl mountain w Ljubljana|sb en lighthouse t Honiara|so so lighthouse s Muqdisho|za en mountain g Pretoria|ss en baobab s Juba|es es church g Madrid|lk si stupa t කොළඹ|sd ar pyramid s الخرطوم
+sr nl church t Paramaribo|se sv church w Stockholm|ch de mountain w Bern|sy ar mosque g دمشق|tj tg mountain g Душанбе|tz sw volcano g Dodoma|th th stupa t กรุงเทพฯ|tl pt church t Dili|tg fr baobab t Lomé|to en lighthouse t Nukuʻalofa
+tt en lighthouse t Port of Spain|tn ar temple s تونس|tr tr mosque g Ankara|tm tk mosque s Aşgabat|tv en lighthouse t Funafuti|ug en mountain t Kampala|ua uk onion g Київ|ae ar burj s أبوظبي|uy es lighthouse g Montevideo|uz uz mosque g Toshkent
+vu en volcano t Port Vila|va it church g -|ve es mountain t Caracas|vn vi gate t Hà Nội|ye ar mosque s صنعاء|zm en baobab g Lusaka|zw en mountain g Harare`;
+const HI={en:'HELLO',no:'HEI',ja:'こんにちは',fr:'BONJOUR',ar:'مرحبا',pt:'OLÁ',hi:'नमस्ते',fa:'سلام',ur:'سلام',sq:'TUNGJATJETA',ca:'HOLA',es:'HOLA',hy:'Բարև',de:'HALLO',az:'SALAM',bn:'হ্যালো',be:'ПРЫВІТАННЕ',nl:'HALLO',dz:'KUZUZANGPO',bs:'ZDRAVO',ms:'HELO',bg:'ЗДРАВЕЙ',km:'សួស្តី',zh:'你好',hr:'BOK',el:'ΓΕΙΑ',cs:'AHOJ',da:'HEJ',ti:'ሰላም',am:'ሰላም',et:'TERE',fi:'MOI',ka:'გამარჯობა',hu:'SZIA',is:'HALLÓ',id:'HALO',he:'שלום',it:'CIAO',kk:'СӘЛЕМ',ko:'안녕하세요',ky:'САЛАМ',lo:'ສະບາຍດີ',lv:'SVEIKI',lt:'LABAS',mt:'BONĠU',ro:'SALUT',mn:'САЙН УУ',sr:'ЗДРАВО',my:'မင်္ဂလာပါ',ne:'नमस्ते',mk:'ЗДРАВО',pl:'CZEŚĆ',ru:'ПРИВЕТ',sk:'AHOJ',sl:'ŽIVJO',so:'SALAAN',si:'ආයුබෝවන්',sv:'HEJ',tg:'САЛОМ',sw:'JAMBO',th:'สวัสดี',tr:'MERHABA',tk:'SALAM',uk:'ПРИВІТ',uz:'SALOM',vi:'XIN CHÀO'};
+const NAME={ps:'Palestine',mm:'Myanmar',cd:'DR Congo',cg:'Congo',us:'USA',gb:'UK',tr:'Türkiye',va:'Vatican City',ci:'Côte d’Ivoire'};
+const rows=T.split(/[|\n]/).map(r=>r.split(' ')).map(([c,l,k,g,...cap])=>[c,l,k,g,cap.join(' ')]);
+if(rows.length!==195||new Set(rows.map(r=>r[0])).size!==195)throw Error('countries: '+rows.length);
+const en=new Intl.DisplayNames('en',{type:'region'});
+// After the first eight the order is mixed, always the same, without two of the same landmark in a row
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,rest=rows.slice(8);const out=rows.slice(0,8);
+while(rest.length){const last=out.slice(-4).map(r=>r[2]),near=out.at(-1)[1];let ok=rest.filter(r=>!last.includes(r[2])&&r[1]!==near);if(!ok.length)ok=rest;
+ const n={};for(const r of rest)n[r[2]]=(n[r[2]]||0)+1;const w=ok.map(r=>n[r[2]]**1.500);let t=rnd()*w.reduce((a,b)=>a+b);let i=0;while((t-=w[i])>0&&i<ok.length-1)i++;out.push(ok[i]);rest.splice(rest.indexOf(ok[i]),1)}
+const joined=new Set('ar fa ur hi bn ne km my th lo si he'.split(' '));
+const data=out.map(([c,l,k,g,cap])=>{const R=c.toUpperCase();let own;try{own=new Intl.DisplayNames(l,{type:'region'}).of(R)}catch{}
+ const name=NAME[c]||en.of(R).replace('St.','St.');if(!own||own===R||c==='ps'||c==='cg'||c==='cd'||c==='mm'||l==='en'||l==='dz')own=c==='ps'?'فلسطين':name;const up=s=>joined.has(l)?s:s.toLocaleUpperCase(l);
+ return[c,name,k,g,joined.has(l)?1:0,[HI[l],up(own),cap==='-'?'':up(cap)].filter(Boolean)]});
+const fs=require('fs'),path=require('path');
+fs.writeFileSync(path.join(__dirname,'../places.js'),'// Made by setup/make-world.js. Code, name, landmark, ground, joined script, words on the signs\nexport const PLACES=[\n'+data.map(d=>JSON.stringify(d)).join(',\n')+'];\n');
+(async()=>{const b=await require('playwright').chromium.launch(),p=await b.newPage();const src=data.map(d=>'data:image/svg+xml;base64,'+fs.readFileSync(path.join(process.env.FLAGS,d[0]+'.svg')).toString('base64'));
+ const u=await p.evaluate(async src=>{const c=document.createElement('canvas');c.width=14*168;c.height=14*126;const g=c.getContext('2d');for(const[i,s]of src.entries()){const m=new Image();m.src=s;await m.decode();g.drawImage(m,i%14*168,(i/14|0)*126,168,126)}return c.toDataURL('image/webp',.88)},src);
+ fs.writeFileSync(path.join(__dirname,'../flags.webp'),Buffer.from(u.split(',')[1],'base64'));await b.close();console.log(data.length,'countries',fs.statSync(path.join(__dirname,'../flags.webp')).size)})();
