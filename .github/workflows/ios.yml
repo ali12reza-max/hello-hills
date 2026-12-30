@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths: ['app/**', 'index.html', 'fonts/**', '.github/workflows/ios.yml']
+concurrency: { group: ios, cancel-in-progress: true }
 permissions:
   contents: read
 jobs:

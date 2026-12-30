@@ -1,7 +1,7 @@
 # Hello, hills
 
-A calm, endless one-touch game for everyone. Hold to dive down the hills, let go to fly.
-No reading needed, and nobody can lose.
+A one-touch game for everyone. Hold to dive down the hills, let go to fly, tap in the air to flip,
+and stay ahead of the night. There is also a calm mode where nobody can lose.
 
 Play: https://ali12reza-max.github.io/hello-hills/
 

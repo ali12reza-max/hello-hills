@@ -1,10 +1,10 @@
 # App Store text (draft)
 
 - Name: Hello, hills
-- Subtitle: A calm game for everyone
+- Subtitle: Glide, flip, outrun night
 - Category: Games (Casual, Family)
 - Price: Free, no ads, no purchases
-- Keywords: calm,relax,hills,glide,fox,animals,one touch,offline,family,casual,cozy,endless
+- Keywords: relax,arcade,glide,flip,fox,animals,one touch,offline,family,casual,cozy,endless
 - Privacy policy: https://ali12reza-max.github.io/hello-hills/privacy.html
 - Support: https://github.com/ali12reza-max/hello-hills/issues
 - App privacy answer: Data Not Collected
@@ -13,10 +13,13 @@
 
 Ride a leaf over endless hills with a little fox.
 
-Hold to dive down a slope. Let go to fly. That is the whole game.
+Hold to dive down a slope. Let go to fly. Easy to start, hard to stop smiling.
 
 - Play with one finger. There is nothing to read.
-- You cannot lose, and there is no timer.
+- Outrun the falling night and beat your best distance.
+- Tap in the air to flip. Pop balloons, bounce on mushrooms, fill the rainbow boost.
+- Finish missions to earn hats.
+- Want to relax? Calm mode has no night and no way to lose.
 - Glide through eight lands, from desert to rainforest.
 - Find eight animal friends who fly along behind you.
 - Gather lights to unlock new leaf colours.
