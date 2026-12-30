@@ -2,7 +2,7 @@
 // copyright has run out; the others are new tunes written by code in the style of the region.
 // Notes are in ABC: C is middle C, c an octave up, , and ' move octaves, ^ _ sharpen or flatten, numbers are lengths.
 const OLD={
- us:{ch:'C C C C F F C C F F G C',n:'Yankee Doodle',key:0,u:2,bar:16,bpm:118,lead:'fife',beat:'march',abc:'CCDE CEDG,|CCDE C2B,2|CCDE FEDC|B,G,A,B, C2C2|A,2B,A, G,A,B,2|C2C2 z4|G,2A,G, F,E,F,2|G,2G,2 z4|A,2B,A, G,A,B,2|C2A,2 G,2C2|B,2D2 C2C2|C4 z4'},
+ us:{ch:'C C C G F C F C',n:'Yankee Doodle',key:0,u:2,bar:16,bpm:118,lead:'fife',beat:'march',abc:'CCDE CEDG,|CCDE C2B,2|CCDE FEDC|B,G,A,B, C2C2|A,3/2B,/A,G, A,B,C2|G,3/2A,/G,F, E,2G,2|A,3/2B,/A,G, A,B,CA,|G,CB,D C2C2'},
  no:{ch:'A5 A5 A5 C A5 A5 A5 C E E E E E E E E',n:'In the Hall of the Mountain King',by:'Grieg',key:9,minor:1,u:2,bar:16,bpm:124,lead:'bassoon',beat:'march',abc:'A,B,CD ECE2|^DB,^D2 D^A,D2|A,B,CD ECEA|GECE G4|A,B,CD ECE2|^DB,^D2 D^A,D2|A,B,CD ECEA|GECE G4|E^F^GA B^GB2|c^Gc2 B^GB2|E^F^GA B^GB2|c^Gc2 B4|E^F^GA B^GB2|c^Gc2 B^GB2|E^F^GA B^GB2|c^Gc2 B4'},
  jp:{n:'Sakura Sakura',key:9,drone:1,u:4,bar:16,bpm:104,lead:'koto',beat:'taiko',abc:'AAB2|AAB2|ABcB|AB/A/F2|ECEF|EE/C/B,2|ABcB|AB/A/F2|ECEF|EE/C/B,2|AAB2|AAB2|EFB/A/F|E4'},
  fr:{ch:'C C G C C C G C',n:'Can-Can',by:'Offenbach',key:0,u:2,bar:16,bpm:132,lead:'accordion',beat:'polka',abc:'C4 DFED|G2G2 GAEF|D2D2 DFED|CcBA GFED|C4 DFED|G2G2 GAEF|D2D2 DFED|CGDE C4'},
