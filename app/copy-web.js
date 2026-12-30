@@ -1,6 +1,8 @@
-// Copies the game from the repository root into the folder the app is built from.
+// Copies Foxbolt from the website folder into the folder the app is built from.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), www = path.join(__dirname, 'www');
-fs.mkdirSync(www, { recursive: true });
-fs.copyFileSync(path.join(root, 'index.html'), path.join(www, 'index.html'));
-fs.cpSync(path.join(root, 'fonts'), path.join(www, 'fonts'), { recursive: true });
+fs.rmSync(www, { recursive: true, force: true });
+fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
+const page = fs.readFileSync(path.join(root, 'foxbolt', 'index.html'), 'utf8');
+fs.writeFileSync(path.join(www, 'index.html'), page.replaceAll('../fonts/', 'fonts/'));
+for (const f of ['baloo-2-latin-800-normal.woff2', 'LICENSE']) fs.copyFileSync(path.join(root, 'fonts', f), path.join(www, 'fonts', f));

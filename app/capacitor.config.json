@@ -1,7 +1,7 @@
 {
-  "appId": "io.github.ali12rezamax.hellohills",
-  "appName": "Hello, hills",
+  "appId": "io.github.ali12rezamax.foxbolt",
+  "appName": "Foxbolt",
   "webDir": "www",
-  "backgroundColor": "#f7a072",
+  "backgroundColor": "#0f6f63",
   "ios": { "contentInset": "never", "scrollEnabled": false }
 }

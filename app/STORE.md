@@ -1,26 +1,23 @@
 # App Store text (draft)
 
-- Name: Hello, hills
-- Subtitle: Glide, flip, outrun night
-- Category: Games (Casual, Family)
+- Name: Foxbolt (check that it is free in App Store Connect)
+- Subtitle: Swipe. Smash. Survive.
+- Category: Games (Action, Casual)
 - Price: Free, no ads, no purchases
-- Keywords: relax,arcade,glide,flip,fox,animals,one touch,offline,family,casual,cozy,endless
+- Keywords: action,arcade,swipe,dash,smash,boss,fox,offline,one hand,fast,roguelike,casual
+- Age rating answers: cartoon or fantasy violence, mild; everything else, none
 - Privacy policy: https://ali12reza-max.github.io/hello-hills/privacy.html
 - Support: https://github.com/ali12reza-max/hello-hills/issues
 - App privacy answer: Data Not Collected
 
 ## Description
 
-Ride a leaf over endless hills with a little fox.
+Swipe to shoot across the arena like lightning and smash everything in your way.
 
-Hold to dive down a slope. Let go to fly. Easy to start, hard to stop smiling.
-
-- Play with one finger. There is nothing to read.
-- Outrun the falling night and beat your best distance.
-- Tap in the air to flip. Pop balloons, bounce on mushrooms, fill the rainbow boost.
-- Finish missions to earn hats.
-- Want to relax? Calm mode has no night and no way to lose.
-- Glide through eight lands, from desert to rainforest.
-- Find eight animal friends who fly along behind you.
-- Gather lights to unlock new leaf colours.
+- One finger. Swipe to dash, hold to slow down time and aim.
+- Every smash gives you a new dash. How long can you keep the chain going?
+- Pick random powers, so no two rounds are the same.
+- Beat three giant bosses: the King, the Eye and the Bull.
+- Fill the bar and go into FURY.
+- Unlock five heroes.
 - Works without internet. No ads, no accounts, no tracking.
