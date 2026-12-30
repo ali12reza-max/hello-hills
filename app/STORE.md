@@ -19,7 +19,7 @@ Run through the traffic. Grow wings and fly through the glass. Jump from roof to
 - Every stage is faster than the last.
 - Dodge bombs and grab three rockets to beat the helicopter boss.
 - Change lane at the last moment for close-call points.
-- Choose your camera: behind or from the side.
+- Collect coins and unlock 10 outfits, from Ninja to Dragon.
 - Write a nickname and climb the world list.
 - Send friends your score and dare them to beat it.
 - Music that changes with every part of the city.

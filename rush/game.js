@@ -2,7 +2,7 @@ import * as THREE from './lib/three.module.min.js';
 import{band}from'./music.js?v=3';
 import{world as net}from"./world.js?v=4";
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
-let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,ids:{},cam:0,seen:{}};
+let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,ids:{},seen:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('runflyjump')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('runflyjump',JSON.stringify(save))}catch(e){}};
 
@@ -164,14 +164,14 @@ const burstStep=dt=>{for(const m of BITS){const u=m.userData;if(!m.visible)conti
 function extras(dt){if(!closet)burstStep(dt);
  heliT+=dt;const on=zone&&zone.k==='boss'&&heli===1;if(on||heliT<1.600&&heli===2||heli===3&&heliT<3){chop.visible=true;rotor.rotation.y+=dt*38;const enterT=heli===1?Math.max(0,1-heliT*.8):0,out=heli===3?heliT*heliT*9:0;chop.position.set(Math.sin(time*1.300)*2.400,7+enterT*14+out*.6-(heli===2?heliT*heliT*5:0),-s-21-out*2);chop.rotation.set(-.12,heli===2?heliT*9:Math.sin(time*.9)*.25,Math.cos(time*1.300)*-.16);if(heli===2&&R()<.4)burst(chop.position.x,chop.position.y,chop.position.z,2,7,.5)}else chop.visible=false;
  if(shotT>=0){shotT+=dt*2.200;const k=Math.min(1,shotT);shot.visible=true;shot.position.set(mix(x,chop.position.x,k),mix(y+1,chop.position.y,k)+Math.sin(k*Math.PI)*2,mix(-s,chop.position.z,k));if(k>=1){shotT=-1;shot.visible=false;burst(chop.position.x,chop.position.y,chop.position.z,14,14,.55);sfx.boom();shake=Math.max(shake,.6)}}else shot.visible=false;
- const g=mode==='fly'&&state==='play'?obs.filter(o=>o.kind==='gate'&&o.s>s).sort((a,b)=>a.s-b.s)[0]:null;aimM.visible=!!g&&!save.cam&&g.s-s<v*1.700;if(g){aimM.position.set(x,y+.8,-g.s+.4);const c=g.c+(g.off||0),ok=y+.35>c-g.gh/2&&y+1.250<c+g.gh/2&&Math.abs(x-g.gx)<g.gw/2-.3;aimM.material.color.set(ok?'#5dff8a':'#ff4030')}}
+ const g=mode==='fly'&&state==='play'?obs.filter(o=>o.kind==='gate'&&o.s>s).sort((a,b)=>a.s-b.s)[0]:null;aimM.visible=!!g&&g.s-s<v*1.700;if(g){aimM.position.set(x,y+.8,-g.s+.4);const c=g.c+(g.off||0),ok=y+.35>c-g.gh/2&&y+1.250<c+g.gh/2&&Math.abs(x-g.gx)<g.gw/2-.3;aimM.material.color.set(ok?'#5dff8a':'#ff4030')}}
 function coin(S,X,Y){const o=mesh(COIN,goldM,world,X,Y,-S);o.receiveShadow=false;coins.push({s:S,x:X,y:Y,o})}
 function power(S,l,k){const o=new THREE.Group();mesh(SPH,k==='shield'?shieldM:redL,o,0,1.100,0,.5,.5,.5,false);if(k==='magnet')mesh(new THREE.TorusGeometry(.26,.1,10,20,Math.PI),white,o,0,1.050,.35);else mesh(new THREE.OctahedronGeometry(.27),white,o,0,1.100,0);addObs(k,S,l,o,{len:.7,pick:1})}
 const glassM=std({color:'#7fc4e8',transparent:true,opacity:.2,roughness:.08,metalness:.3,side:THREE.DoubleSide,depthWrite:false});
-function gate(S,c,h,mv,L){const o=new THREE.Group(),X=(L-1)*LANE,w=save.cam?4.400:3.900,bot=c-h/2,top=c+h/2,E=save.cam?w/2:6.200;const pane=(x0,x1,y0,y1)=>{if(x1-x0>.05)mesh(UB,save.cam?concrete:glassM,o,(x0+x1)/2,(y0+y1)/2,0,x1-x0,y1-y0,save.cam?1.500:.25,!!save.cam)};
- pane(-E,E,save.cam?-44:-9,bot);pane(-E,E,top,save.cam?40:19);pane(-E,X-w/2,bot,top);pane(X+w/2,E,bot,top);
- for(const d of[-1,1]){mesh(UB,stripes,o,X,c+d*(h/2+.15),0,w+.5,.3,save.cam?1.900:.6);if(save.cam)continue;mesh(UB,stripes,o,X+d*(w/2+.12),c,0,.26,h+.5,.6);mesh(UB,metal,o,d*E,5,0,.3,28,.5)}
- addObs('gate',S,1,o,{len:save.cam?.8:.5,c,gh:h,gx:X,gw:w,mv,ph:R()*T})}
+function gate(S,c,h,mv,L){const o=new THREE.Group(),X=(L-1)*LANE,w=3.900,bot=c-h/2,top=c+h/2,E=6.200;const pane=(x0,x1,y0,y1)=>{if(x1-x0>.05)mesh(UB,glassM,o,(x0+x1)/2,(y0+y1)/2,0,x1-x0,y1-y0,.25,false)};
+ pane(-E,E,-9,bot);pane(-E,E,top,19);pane(-E,X-w/2,bot,top);pane(X+w/2,E,bot,top);
+ for(const d of[-1,1]){mesh(UB,stripes,o,X,c+d*(h/2+.15),0,w+.5,.3,.6);mesh(UB,stripes,o,X+d*(w/2+.12),c,0,.26,h+.5,.6);mesh(UB,metal,o,d*E,5,0,.3,28,.5)}
+ addObs('gate',S,1,o,{len:.5,c,gh:h,gx:X,gw:w,mv,ph:R()*T})}
 
 const KINDS=['run','fly','jump','boss'];
 function grow(){
@@ -189,11 +189,11 @@ function grow(){
    road(r0,b)}
   else if(k==='fly'){
    const f=V*.85,sp=f*Math.max(1.100,1.550-n*.06),h=Math.max(3.800,5.200-n*.17);b=a+f*10;let c=5,L=1;
-   for(let p=a+f*1.900;p<b-f*1.800;p+=sp){c=clamp(c+(R()-.5)*Math.min(6,3.600+n*.3),2.200,9.500);L=save.cam?1:L===1?(R()<.5?0:2):R()<.8?1:L;gate(p,c,h,n>2?Math.min(.9,(n-2)*.15):0,L);for(const q of[-.12,0,.12])coin(p+sp*q,(L-1)*LANE,c)}}
+   for(let p=a+f*1.900;p<b-f*1.800;p+=sp){c=clamp(c+(R()-.5)*Math.min(6,3.600+n*.3),2.200,9.500);L=L===1?(R()<.5?0:2):R()<.8?1:L;gate(p,c,h,n>2?Math.min(.9,(n-2)*.15):0,L);for(const q of[-.12,0,.12])coin(p+sp*q,(L-1)*LANE,c)}}
   else if(k==='boss'){b=a+V*10.500;road(a,b);const st=V*Math.max(.66,1.050-n*.04);let L=1,i=0;for(let p=a+V*2;p<b-V*1.200;p+=st,i++){L=L===1?(R()<.5?0:2):1;const gap=n<2&&R()<.6?R()*3|0:-1;for(let l=0;l<3;l++)if(l!==L&&l!==gap)MAKE.bomb(p,l);if(i%2)MAKE.rocket(p,L);else for(let q=-1;q<2;q++)coin(p+q*1.700,(L-1)*LANE,.9)}}
   else{
    b=a+V*10.500;let p=a,Y=0,first=true,L=1,thin=false;
-   while(p<b-V*1.700){const l=V*(first?1.500:mix(Math.max(.55,.95-n*.03),1.250,R())),sink=!first&&n>1&&R()<.3;thin=!save.cam&&!first&&!thin&&R()<.35+Math.min(.35,n*.05);if(thin)L=R()*3|0;const X=thin?(L-1)*LANE:0;roof(p,p+l,Y,sink,X,thin?3.200:8.400);if(!first&&!sink&&!thin&&n>1&&l>V*.9&&R()<.5)MAKE.unit(p+l*.74),obs[obs.length-1].o.position.y=Y,obs[obs.length-1].y=Y;else for(let i=1;i<4;i++)coin(p+l*i/4,X,Y+.9);
+   while(p<b-V*1.700){const l=V*(first?1.500:mix(Math.max(.55,.95-n*.03),1.250,R())),sink=!first&&n>1&&R()<.3;thin=!first&&!thin&&R()<.35+Math.min(.35,n*.05);if(thin)L=R()*3|0;const X=thin?(L-1)*LANE:0;roof(p,p+l,Y,sink,X,thin?3.200:8.400);if(!first&&!sink&&!thin&&n>1&&l>V*.9&&R()<.5)MAKE.unit(p+l*.74),obs[obs.length-1].o.position.y=Y,obs[obs.length-1].y=Y;else for(let i=1;i<4;i++)coin(p+l*i/4,X,Y+.9);
     p+=l;const g=V*Math.min(.46,.3+n*.018);p+=g;Y=clamp(Y+(R()-.5)*3.200,Math.max(-1.200,Y-1.700),Math.min(3.200,Y+1.200));first=false}
    roof(p,b+.2,Math.min(Y,.0)*0,false);}
   zones.push({k,a,b,n});genS=b;genKind=(genKind+1)%4;if(genKind===0)genStage++}
@@ -206,7 +206,7 @@ function begin(n){
 // ================= Playing
 function act(a){ // 'tap','up','down','left','right'
  if(state!=='play')return;
- if(a==='left'||a==='right'){if(save.cam&&mode!=='run')return;const l=clamp(lane+(a==='left'?-1:1),0,2);if(l!==lane){
+ if(a==='left'||a==='right'){const l=clamp(lane+(a==='left'?-1:1),0,2);if(l!==lane){
    // leaving a lane at the last moment is a close call: more points and a longer combo
    if(mode==='run'){const o=obs.find(o=>!o.pick&&!o.close&&Math.abs(o.x-(lane-1)*LANE)<1&&o.s-o.len-s>0&&o.s-o.len-s<v*.33);if(o){o.close=1;combo=Math.min(combo+1,20);comboT=6;score+=50*combo;sfx.close();buzz('LIGHT');say('Close! ×'+(1+combo),'')}}
    lane=l;sfx.swish()}return}
@@ -222,8 +222,8 @@ let closet=false,shake=0,bestStage=1,last5=null,target=null;
 function aimScore(){const c=[];if(save.rival&&save.rival.s>score)c.push(save.rival);else for(const q of[...save.scores,...top.filter(q=>q.n!==save.name)])if(q.s>score)c.push(q);target=c.sort((a,b)=>a.s-b.s)[0]||null}
 function enter(z){
  mode=z.k==='boss'?'run':z.k;if(heli===1){heli=3;heliT=0}if(z.k==='boss'){heli=1;heliHp=3;heliT=0}save.seen[z.k]=(save.seen[z.k]||0)+1;if(z.k==='run'&&z.n!==stage){stage=z.n;theme(stage);if(stage>save.stage)save.stage=stage;keep();say('Stage '+stage,'Faster!');sfx.win()}
- else if(state==='play')say({run:'Run',fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],z.k==='boss'?'Grab 3 rockets to shoot it down':save.seen[z.k]<5?z.k==='run'?'Swipe left, right, up, down':z.k==='fly'?save.cam?'Tap to flap':'Tap to flap, swipe left and right':save.cam?'Tap to jump, tap again in the air':'Tap to jump, swipe left and right':'');
- if(z.k==='fly'){vy=12;ground=false;flapT=0;sfx.flap()}if(mode!=='run'){slide=0;if(save.cam)lane=1}}
+ else if(state==='play')say({run:'Run',fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],z.k==='boss'?'Grab 3 rockets to shoot it down':save.seen[z.k]<5?z.k==='run'?'Swipe left, right, up, down':z.k==='fly'?'Tap to flap, swipe left and right':'Tap to jump, swipe left and right':'');
+ if(z.k==='fly'){vy=12;ground=false;flapT=0;sfx.flap()}if(mode!=='run')slide=0}
 let zone=null;
 function update(dt){
  time+=dt;const z=zones.find(q=>s>=q.a&&s<q.b)||zones[0];if(z!==zone){zone=z;enter(z)}
@@ -240,7 +240,7 @@ function update(dt){
  for(const p of pieces)if(p.sink&&p.t>0){p.t+=dt;p.y-=dt*(p.t<1.300?1.100:9);p.o.position.set(p.x+(p.t<1.300?Math.sin(time*60)*.03:0),p.y,p.o.position.z);if(ground&&s>=p.a&&s<=p.b&&p.t<1.300)y=p.y}
  const tall=slide>0&&ground?.75:1.700;
  for(const o of obs){
-  if(o.sp){o.s=o.home+clamp((o.home-s)*o.sp,0,9);o.o.position.z=-o.s}if(o.mv){o.off=Math.sin(time*1.700+o.ph)*o.mv;o.o.position.y=o.off}if(o.pick)o.o.rotation.y+=dt*3;if(o.kind==='bomb'){const w=(o.s-s)/v,u=o.o.userData;o.o.visible=w<1.250;u.b.position.y=Math.max(0,w-.3)*26;u.mark.scale.setScalar(1+Math.sin(time*22)*.12);if(w<.3&&!u.f.visible){u.f.visible=true;u.b.visible=false;burst(o.x,1,-o.s,5,9,.3);sfx.bomb()}}if(o.kind==='gate'&&!save.cam&&o.s<s-.6||o.kind==='bomb'&&o.s<s-1)o.o.visible=false;
+  if(o.sp){o.s=o.home+clamp((o.home-s)*o.sp,0,9);o.o.position.z=-o.s}if(o.mv){o.off=Math.sin(time*1.700+o.ph)*o.mv;o.o.position.y=o.off}if(o.pick)o.o.rotation.y+=dt*3;if(o.kind==='bomb'){const w=(o.s-s)/v,u=o.o.userData;o.o.visible=w<1.250;u.b.position.y=Math.max(0,w-.3)*26;u.mark.scale.setScalar(1+Math.sin(time*22)*.12);if(w<.3&&!u.f.visible){u.f.visible=true;u.b.visible=false;burst(o.x,1,-o.s,5,9,.3);sfx.bomb()}}if(o.kind==='gate'&&o.s<s-.6||o.kind==='bomb'&&o.s<s-1)o.o.visible=false;
   const d=Math.abs(o.s-s);if(d>o.len+.4||o.gone||o.hit)continue;
   if(o.kind==='gate'){const c=o.c+(o.off||0);if(y+.35<c-o.gh/2||y+1.250>c+o.gh/2||Math.abs(x-o.gx)>o.gw/2-.3){if(near<=0){o.hit=1;crash(o.kind);if(state==='over')return}}continue}
   const dx=Math.abs(o.x-x);if(!o.wide&&dx>1.450)continue;
@@ -258,12 +258,11 @@ function size(){W=innerWidth||360;H=innerHeight||640;renderer.setPixelRatio(dpr)
 function draw(dt){
  const wide=W>H,fl=mode==='fly',yy=fl?y*.92:mode==='jump'?y*.8:y*.55;side+=((fl?1:0)-side)*Math.min(1,dt*4);cs+=(yy-cs)*Math.min(1,dt*9);
  const m=[x*.6,cs+mix(4.300,3,side),mix(7.600,6.800,side),x*.62,cs+mix(1.500,.7,side),-9];
- const SV=save.cam&&mode!=='run'&&state!=='menu',nr=SV?5:.1;for(const c of CITY)c.m.count=SV?cityN/2:cityN;scene.fog.near=SV?33:45;scene.fog.far=SV?58:210;if(SV){const q=wide?[25,4,-1,0,1,-9]:[31,5,1,0,1,-7.5];m[0]=q[0];m[1]=cs+q[1];m[2]=q[2];m[3]=0;m[4]=cs+q[4];m[5]=q[5]}if(camera.near!==nr){camera.near=nr;camera.fov=0}
  if(closet){const t=time*.55+2.600;m[0]=Math.sin(t)*3.500;m[1]=1.750;m[2]=Math.cos(t)*3.500;m[3]=0;m[4]=wide?.75:.45;m[5]=0;if(wide){m[0]+=0}}
  else if(state==='menu'){const t=time*.22;m[0]=Math.sin(t)*2.600;m[1]=cs+2.500;m[2]=-5.200;m[3]=0;m[4]=cs+1.500;m[5]=3}
  shake=Math.max(0,shake-dt*2.400);const k=shake*shake*.3;
  cp.set(m[0]+Math.sin(time*70)*k,m[1]+Math.cos(time*61)*k,m[2]);cl.set(m[3],m[4],m[5]);camera.position.set(cp.x,cp.y,cp.z-s);camera.lookAt(cl.x,cl.y,cl.z-s);
- const f=SV?(wide?44:62):(wide?56:70)+clamp((v-14)*.55,0,13);if(Math.abs(camera.fov-f)>.05){if(!camera.fov)camera.fov=f;camera.fov+=(f-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
+ const f=(wide?56:70)+clamp((v-14)*.55,0,13);if(Math.abs(camera.fov-f)>.05){camera.fov+=(f-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
  fill.intensity=closet?2.400:state==='menu'?1.200:0;fill.position.set(cp.x,cp.y+2,cp.z-s);fill.target.position.set(0,1,-s);const d=sun.userData.d;sun.position.set(d[0]*1.500,cs+d[1]*1.500,d[2]*1.500-s-6);sun.target.position.set(0,cs,-s-6);sky.position.copy(camera.position);street.position.z=-s;
  for(const c of coins)c.o.rotation.y=time*4+c.s*.3;extras(dt);hero.visible=!(near>0&&near<5&&Math.sin(time*45)>.4&&state==='play');pose(dt);renderer.render(scene,camera)}
 
@@ -283,7 +282,7 @@ function hud(){const m=state!=='play'&&!(state==='over'&&deadT<.9);$('menu').hid
  const over=state==='over',p=state==='pause';$('play').textContent=p?'Continue':over?'Again':'Play';document.querySelector('#menu h1').style.display=over||p?'none':'';$('menu').style.background=over||p?'#0a0c12a6':'';
  const cell=(l,q,n)=>`<div class="${n?'new':''}">${l}<b>${q.toLocaleString()}</b></div>`;$('res').innerHTML=over?cell('Stage',stage,stage>bestStage)+cell(record?'New best!':'Score',Math.round(score),record)+cell('Coins',save.coins):save.best?cell('Best stage',save.stage)+cell('Best score',save.best)+cell('Coins',save.coins):'';
  $('pick').style.display=p||save.stage<2?'none':'';$('from').textContent='Stage '+save.from;$('less').disabled=save.from<=1;$('more').disabled=save.from>=save.stage;
- $('row').style.display=p?'none':'';const k=SKINS[save.skin],can=SKINS.some((q,i)=>!save.own.includes(i)&&q[1]<=save.coins);$('dot').style.background=k[2];$('skint').textContent=can?'New outfit!':'Outfits';$('skin').className=can?'can':'';$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=over?save.name?rank:'Write a nickname to join the world list':save.rival?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('cam').textContent='Camera: '+(save.cam?'Side':'Behind');$('share').hidden=!save.best}
+ $('row').style.display=p?'none':'';const k=SKINS[save.skin],can=SKINS.some((q,i)=>!save.own.includes(i)&&q[1]<=save.coins);$('dot').style.background=k[2];$('skint').textContent=can?'New outfit!':'Outfits';$('skin').className=can?'can':'';$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=over?save.name?rank:'Write a nickname to join the world list':save.rival?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('share').hidden=!save.best}
 // Keeps the worst words out of nicknames, also when written with numbers. The owner can delete any others.
 const RUDE=/fuck|shit|cunt|nigg|fagg|bitch|whore|slut|rape|nazi|hitler|porn|penis|vagina|dick|pussy|fitte|hore|kuk|faen|jævl/i;
 const clean=t=>{const n=String(t||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);return RUDE.test(n.toLowerCase().replace(/[ _.-]/g,'').replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[c]))?'':n};
@@ -313,7 +312,6 @@ function openCloset(){wake();state='menu';quiet=false;zone=null;begin(1);mode='r
 function shutCloset(){closet=false;$('closet').hidden=true;dress();zone=null;begin(1);hud()}
 $('skin').onclick=openCloset;$('oshut').onclick=shutCloset;const turn=d=>{look=(look+d+SKINS.length)%SKINS.length;sfx.swish();showOutfit()};$('oless').onclick=()=>turn(-1);$('omore').onclick=()=>turn(1);
 $('buy').onclick=()=>{const k=SKINS[look];if(!save.own.includes(look)){if(save.coins<k[1])return;save.coins-=k[1];save.own.push(look);v=0;for(let i=0;i<3;i++)burst(0,1.500,-s,14,9,.09,goldM);sfx.win();buzz('HEAVY')}else sfx.coin();save.skin=look;keep();showOutfit()};
-$('cam').onclick=()=>{save.cam=save.cam?0:1;keep();if(state==='menu'){zone=null;begin(1)}hud()};
 $('snd').onclick=e=>{save.mute=!save.mute;wake();if(out)out.gain.value=save.mute?0:.4;keep();hud();e.currentTarget.blur()};
 $('share').onclick=async()=>{const o=state==='over',text=`🏃🪽 I reached stage ${o?stage:save.stage} in Run Fly Jump with ${(o?Math.round(score):save.best).toLocaleString()} points! Can you beat me?`,url='https://ali12reza-max.github.io/hello-hills/rush/?'+new URLSearchParams({n:save.name||'Friend',s:o?Math.round(score):save.best}),done=t=>{$('share').textContent=t;setTimeout(()=>$('share').textContent='Share',1600)};
  try{const P=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Share;if(P){await P.share({text,url});return}if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError'||/cancel/i.test(e?.message||''))return}
