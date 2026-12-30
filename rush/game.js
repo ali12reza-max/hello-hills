@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import{band}from'./music.js?v=3';
+import{world as net}from'./world.js?v=4';
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
-let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,cam:0,seen:{}};
+let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,ids:{},cam:0,seen:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('runflyjump')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('runflyjump',JSON.stringify(save))}catch(e){}};
 
@@ -179,10 +180,10 @@ function act(a){ // 'tap','up','down','left','right'
 const floorAt=S=>{let q=null;for(const p of pieces)if((!p.w||Math.abs(x-p.x)<p.w/2+.15)&&S>=p.a-.15&&S<=p.b+.15&&(!q||p.y>q.y))q=p;return q};
 let why='';function crash(w=''){why=w;
  if(shield>0){shield=0;near=1.200;sfx.boom();shake=.7;if(mode==='fly')vy=6;return}
- state='over';deadT=0;combo=0;burst(x,y+1,-s,18,12,.22);ts=.35;shake=1.300;sfx.boom();buzz('HEAVY');const pts=Math.round(score);last5=null;if(pts>0){last5={n:save.name,s:pts,g:stage};save.scores.push(last5);save.scores.sort((a,b)=>b.s-a.s);save.scores.length=Math.min(save.scores.length,10);if(!save.scores.includes(last5))last5=null}record=stage>bestStage||score>save.best;save.best=Math.max(save.best,Math.round(score));save.coins+=got;save.from=stage;keep()}
+ state='over';deadT=0;combo=0;burst(x,y+1,-s,18,12,.22);ts=.35;shake=1.300;sfx.boom();buzz('HEAVY');const pts=Math.round(score);last5=null;if(pts>0){last5={n:save.name,s:pts,g:stage};save.scores.push(last5);save.scores.sort((a,b)=>b.s-a.s);save.scores.length=Math.min(save.scores.length,10);if(!save.scores.includes(last5))last5=null}rank='';submit();record=stage>bestStage||score>save.best;save.best=Math.max(save.best,Math.round(score));save.coins+=got;save.from=stage;keep()}
 let shake=0,bestStage=1,last5=null,target=null;
 // The score to beat: a friend's challenge first, then the next one up on this phone.
-function aimScore(){const c=[];if(save.rival&&save.rival.s>score)c.push(save.rival);else for(const q of save.scores)if(q.s>score)c.push(q);target=c.sort((a,b)=>a.s-b.s)[0]||null}
+function aimScore(){const c=[];if(save.rival&&save.rival.s>score)c.push(save.rival);else for(const q of[...save.scores,...top.filter(q=>q.n!==save.name)])if(q.s>score)c.push(q);target=c.sort((a,b)=>a.s-b.s)[0]||null}
 function enter(z){
  mode=z.k==='boss'?'run':z.k;if(heli===1){heli=3;heliT=0}if(z.k==='boss'){heli=1;heliHp=3;heliT=0}save.seen[z.k]=(save.seen[z.k]||0)+1;if(z.k==='run'&&z.n!==stage){stage=z.n;theme(stage);if(stage>save.stage)save.stage=stage;keep();say('Stage '+stage,'Faster!');sfx.win()}
  else if(state==='play')say({run:'Run',fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],z.k==='boss'?'Grab 3 rockets to shoot it down':save.seen[z.k]<5?z.k==='run'?'Swipe left, right, up, down':z.k==='fly'?save.cam?'Tap to flap':'Tap to flap, swipe left and right':save.cam?'Tap to jump, tap again in the air':'Tap to jump, swipe left and right':'');
@@ -245,13 +246,24 @@ function hud(){const m=state!=='play'&&!(state==='over'&&deadT<.9);$('menu').hid
  const over=state==='over',p=state==='pause';$('play').textContent=p?'Continue':over?'Again':'Play';document.querySelector('#menu h1').style.display=over||p?'none':'';$('menu').style.background=over||p?'#0a0c12a6':'';
  const cell=(l,q,n)=>`<div class="${n?'new':''}">${l}<b>${q.toLocaleString()}</b></div>`;$('res').innerHTML=over?cell('Stage',stage,stage>bestStage)+cell(record?'New best!':'Score',Math.round(score),record)+cell('Coins',save.coins):save.best?cell('Best stage',save.stage)+cell('Best score',save.best)+cell('Coins',save.coins):'';
  $('pick').style.display=p||save.stage<2?'none':'';$('from').textContent='Stage '+save.from;$('less').disabled=save.from<=1;$('more').disabled=save.from>=save.stage;
- $('row').style.display=p?'none':'';const k=SKINS[save.skin],nx=SKINS.findIndex((q,i)=>!save.own.includes(i));$('dot').style.background=k[2];$('skint').textContent=nx>0&&save.coins>=SKINS[nx][1]?`Get ${SKINS[nx][0]}`:nx>0&&save.own.length===1?`${save.coins}/${SKINS[nx][1]} coins`:k[0];$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=save.rival&&!over?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('cam').textContent='Camera: '+(save.cam?'Side':'Behind');$('share').hidden=!save.best}
+ $('row').style.display=p?'none':'';const k=SKINS[save.skin],nx=SKINS.findIndex((q,i)=>!save.own.includes(i));$('dot').style.background=k[2];$('skint').textContent=nx>0&&save.coins>=SKINS[nx][1]?`Get ${SKINS[nx][0]}`:nx>0&&save.own.length===1?`${save.coins}/${SKINS[nx][1]} coins`:k[0];$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=over?save.name?rank:'Write a nickname to join the world list':save.rival?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('cam').textContent='Camera: '+(save.cam?'Side':'Behind');$('share').hidden=!save.best}
 const clean=t=>String(t||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);
 try{const q=new URLSearchParams(location.search),n=clean(q.get('n')),p=Math.floor(+q.get('s'));if(p>0&&p<1e9){save.rival={n:n||'Friend',s:p};keep()}if(location.search)history.replaceState(null,'',location.pathname)}catch(e){}
-function board(){const L=$('list');L.textContent='';const rows=save.scores.map(q=>({...q,me:q===last5}));if(save.rival)rows.push({...save.rival,f:1});rows.sort((a,b)=>b.s-a.s);
- if(!rows.length)L.textContent='No scores yet. Play one round!';rows.forEach((q,i)=>{const d=document.createElement('div');d.className=q.me?'me':q.f?'fr':'';for(const t of[i+1,(q.n||'Player')+(q.f?' (challenge)':''),q.s.toLocaleString()]){const e=document.createElement('span');e.textContent=t;d.append(e)}L.append(d)});$('board').hidden=false}
-$('scores').onclick=board;$('shut').onclick=()=>{$('board').hidden=true};
-$('name').value=save.name;$('name').oninput=()=>{save.name=clean($('name').value);if(last5)last5.n=save.name;keep()};$('name').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()};
+let top=[],tab='world',passT=-9,rank='';
+const newId=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+const loadTop=()=>net.top().then(t=>{top=t;return t});
+loadTop().catch(()=>{});
+// Each nickname on this phone has its own place in the world. Without a nickname nothing is sent.
+let sending=false;async function submit(){const n=save.name;if(!n||sending)return;const me=save.ids[n]||={id:newId(),best:0,sent:0,g:1};if(last5&&last5.n===n&&last5.s>me.best){me.best=last5.s;me.g=last5.g}keep();if(me.best<=me.sent)return;sending=true;const b=me.best;
+ try{await net.send(me.id,n,b,me.g);me.sent=b;keep();const p=await net.place(b);rank=p?`#${p.toLocaleString()} in the world!`:'';await loadTop()}catch(e){rank='No connection. Your score is saved for later.'}
+ sending=false;if(state==='over'&&deadT>=.9)hud();if(!$('board').hidden)rows()}
+function rows(){const L=$('list'),w=tab==='world';L.textContent='';$('tw').setAttribute('aria-pressed',w);$('tp').setAttribute('aria-pressed',!w);
+ const list=w?top.map(q=>({...q,me:!!save.name&&q.n===save.name&&q.s===save.ids[save.name]?.sent})):save.scores.map(q=>({...q,me:q===last5}));if(!w&&save.rival)list.push({...save.rival,f:1});list.sort((a,b)=>b.s-a.s);
+ if(!list.length)L.textContent=w?'Nobody is here yet. Be number 1!':'No scores yet. Play one round!';list.forEach((q,i)=>{const d=document.createElement('div');d.className=q.me?'me':q.f?'fr':'';for(const t of[i+1,(q.n||'Player')+(q.f?' (challenge)':''),q.s.toLocaleString()]){const e=document.createElement('span');e.textContent=t;d.append(e)}L.append(d)});
+ $('note').textContent=w&&!save.name?'Write a nickname in the menu to join the world list.':''}
+async function board(){$('board').hidden=false;rows();if(tab!=='world')return;if(!top.length)$('list').textContent='Loading…';try{await loadTop();if(tab==='world')rows()}catch(e){if(tab==='world'&&!top.length)$('list').textContent='No connection. Try again later.'}}
+$('tw').onclick=()=>{tab='world';board()};$('tp').onclick=()=>{tab='phone';rows()};$('scores').onclick=board;$('shut').onclick=()=>{$('board').hidden=true};submit();
+$('name').value=save.name;$('name').oninput=()=>{save.name=clean($('name').value);if(last5)last5.n=save.name;keep()};$('name').onchange=()=>submit();$('name').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()};
 function play(){if(state==='over'&&deadT<.9)return;wake();if(state==='pause'){state='play';hud();return}bestStage=save.stage;$('name').blur();$('board').hidden=true;last5=null;state='play';zone=null;begin(save.from);aimScore();hud()}
 function pause(){if(state!=='play')return;state='pause';keep();hud()}
 $('play').onclick=play;$('pause').onclick=pause;$('less').onclick=()=>{save.from=Math.max(1,save.from-1);keep();hud()};$('more').onclick=()=>{save.from=Math.min(save.stage,save.from+1);keep();hud()};
@@ -287,7 +299,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000,dt=Math.m
  try{if(state==='play'||state==='menu'){acc=Math.min(acc+dt,.1);while(acc>1/120){acc-=1/120;if(state==='menu'){quiet=true;const c=got;state='play';bot();update(1/120);got=c;if(state==='over'){state='menu';zone=null;begin(1)}else state='menu';quiet=false}else update(1/120);if(state==='over')break}}
   else if(state==='over'){deadT+=dt;time+=dt;if(y>0||mode!=='run'){vy-=G*dt*.6;y=Math.max(mode==='run'?0:-14,y+vy*dt*.6)}if(deadT>=.9&&deadT-dt<.9)hud()}
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');music();draw(dt);
-  if(state==='play'){if(target&&score>target.s){if(target===save.rival){say('You beat '+target.n+'!','');sfx.win();save.rival=null;keep()}else say('New place!',target.n?'You passed '+target.n:'');aimScore()}$('beat').textContent=target?`Beat ${target.n||'Player'} ${target.s.toLocaleString()}`:'';$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent='Stage '+stage;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
+  if(state==='play'){if(target&&score>target.s){if(target===save.rival){say('You beat '+target.n+'!','');sfx.win();save.rival=null;keep()}else if(time-passT>5){passT=time;say('New place!',target.n?'You passed '+target.n:'')}aimScore()}$('beat').textContent=target?`Beat ${target.n||'Player'} ${target.s.toLocaleString()}`:'';$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent='Stage '+stage;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
  }catch(e){console.error(e)}}
 dpr=Math.min(devicePixelRatio||1,2);size();dress();begin(1);hud();requestAnimationFrame(frame);
 // Small handle for checking the game by script.
