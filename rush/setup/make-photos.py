@@ -16,6 +16,8 @@ SKY=dict(clear='kloofendal_48d_partly_cloudy_puresky',sunset='belfast_sunset_pur
 info=[]
 for n,f in SKY.items():
     im=Image.open(f'{src}/k/{f}.jpg').convert('RGB');w,h=im.size;im=im.crop((0,0,w,h//2)).resize((2048,640),Image.LANCZOS)
+    if n=='night': # the photo has brown town light: turn it into a deep blue night
+        a=np.asarray(im,float)/255;g=a.mean(2,keepdims=True);im=Image.fromarray(((g**1.35*np.array([.62,.78,1.25])*.95+.02).clip(0,1)*255).astype('uint8'))
     a=np.asarray(im,float)/255;l=a.mean(2);col=l[80:].mean(0);col=np.convolve(np.r_[col,col,col],np.ones(120)/120,'same')[2048:4096];info.append(f"{n}:{col.argmax()/2048:.3f}")
     im.save(f'{out}/sky-{n}.jpg',quality=84,optimize=True)
 print('sun at',', '.join(info))

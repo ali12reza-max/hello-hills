@@ -5,7 +5,7 @@ const NAMES=['plaster','brick','stone','wood','mud','tile','slate','grass','sand
 // where the sun is in each sky photo, from 0 to 1 around the horizon
 export const SUN={clear:.601,sunset:.679,night:.604,dusk:.601,cloudy:.582,golden:.570,desert:.600,winter:.604,lagoon:.720};
 const load=(n,wrap)=>new Promise(ok=>{const i=new Image(),t=TEX[n]=new THREE.Texture(i);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=wrap;t.anisotropy=6;if(wrap!==THREE.RepeatWrapping){t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.anisotropy=1}
- i.onload=()=>{t.needsUpdate=true;ok()};i.onerror=()=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#b3b3b3';g.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true;ok()};i.src=`photos/${n}.jpg?v=1`;IMG[n]=i});
+ i.onload=()=>{t.needsUpdate=true;ok()};i.onerror=()=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#b3b3b3';g.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true;ok()};i.src=`photos/${n}.jpg?v=2`;IMG[n]=i});
 export const ready=Promise.all([...NAMES.map(n=>load(n,THREE.RepeatWrapping)),...SKIES.map(n=>load('sky-'+n,THREE.ClampToEdgeWrapping))]);
 export const photoTex=n=>TEX[n];
 const SIZE={plaster:4.500,brick:1.900,stone:3.400,wood:2.300,mud:3.600,tile:2.600,slate:2.800,grass:6,sand:9,snow:9,rock:15,asphalt:6};

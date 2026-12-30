@@ -1,5 +1,5 @@
-import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=3';
-import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=1';
+import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=4';
+import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=2';
 import * as THREE from './lib/three.module.min.js';
 import{band}from'./music.js?v=3';
 import{world as net}from"./world.js?v=4";

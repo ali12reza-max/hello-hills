@@ -1,7 +1,7 @@
 // All the countries: what their towns look like, their skies, and the landmarks beside the road.
 import * as THREE from './lib/three.module.min.js';
 import {PLACES} from './places.js?v=1';
-import {photo,crown,leafMat,treeOf,PEAK} from './photos.js?v=1';
+import {photo,crown,leafMat,treeOf,PEAK} from './photos.js?v=2';
 // sky: low, high, sun, sun strength, ambient, sun direction, window light
 const SKY={
  clear:['#cfe6f7','#2f7fd0','#fff4df',3.5,1.05,[-12,26,10],0],sunset:['#ffb27a','#4d78b8','#ffc58a',3.6,.75,[-14,17,9],.25],night:['#33265c','#0b0a22','#c9a8ff',2.6,1.2,[-10,24,12],2.4],pink:['#f7c6cf','#7a6fc0','#ffd3c2',2.9,.95,[12,16,11],.35],
