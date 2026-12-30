@@ -2,9 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Hello, hills</title>
 <meta name="claude:search" content="A calm, endless one-touch hill-gliding arcade game. A little fox rides a leaf over rolling hills in eight illustrated lands; hold to dive down slopes, let go to soar, gather lights and meet eight animal friends. Nobody can lose and no reading is needed. Similar to a momentum hill-sliding or endless runner game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(fonts/baloo-2-devanagari-600-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-devanagari-800-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;overflow:hidden;color-scheme:light;background:#f7a072;color:#3a1c3f;font:600 17px/1.4 "Baloo 2","Nunito",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -13,7 +18,7 @@ canvas{display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 svg{display:block}
-.bar{position:fixed;top:14px;left:16px;right:16px;display:flex;gap:10px;align-items:center;pointer-events:none}
+.bar{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;pointer-events:none}
 .bar button{pointer-events:auto;width:48px;height:48px;border-radius:50%;background:#fffaf0;display:grid;place-items:center;box-shadow:0 4px 0 #3a1c3f33}
 .bar button:active{transform:translateY(3px);box-shadow:0 1px 0 #3a1c3f33}
 #count{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 12px;border-radius:24px;background:#fffaf0;font-weight:800;font-size:23px;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 #3a1c3f33}
@@ -21,7 +26,7 @@ svg{display:block}
 #road i{display:block;height:100%;width:0;border-radius:9px;background:#fffaf0}
 #hello{position:fixed;top:21%;left:16px;right:16px;text-align:center;font-weight:800;font-size:clamp(44px,11vw,92px);line-height:1.25;color:#fffaf0;text-shadow:0 4px 0 #3a1c3f55;opacity:0;pointer-events:none;transition:opacity .6s}
 #hello.on{opacity:1}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:82px 16px 22px;pointer-events:none;overflow:auto}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:calc(82px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));pointer-events:none;overflow:auto}
 #menu[hidden]{display:none}
 h1{margin:0;font-size:clamp(50px,12vw,104px);line-height:1;font-weight:800;text-align:center;color:#fffaf0;text-shadow:0 5px 0 #3a1c3f66}
 #play{pointer-events:auto;flex:none;width:112px;height:112px;border-radius:50%;background:#ffd23f;box-shadow:0 8px 0 #c9741c,0 18px 30px #3a1c3f40;display:grid;place-items:center}
@@ -32,7 +37,7 @@ h1{margin:0;font-size:clamp(50px,12vw,104px);line-height:1;font-weight:800;text-
 #pals button[aria-current=true]{box-shadow:0 0 0 4px #ffd23f}
 #pals canvas{width:100%;height:100%}
 @media(max-width:560px){#pals{grid-template-columns:repeat(4,60px);gap:8px 12px}}
-@media(max-height:480px){#menu{padding-top:66px;gap:8px}h1{font-size:44px}#play{width:80px;height:80px}#pals{grid-template-columns:repeat(8,48px);padding:6px}}
+@media(max-height:480px){#menu{padding-top:calc(66px + env(safe-area-inset-top,0px));gap:8px}h1{font-size:44px}#play{width:80px;height:80px}#pals{grid-template-columns:repeat(8,48px);padding:6px}}
 @media(prefers-reduced-motion:reduce){#hello{transition:none}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="A fox gliding over hills on a leaf. Hold the screen or the space bar to dive, let go to soar."></canvas>
@@ -125,7 +130,7 @@ function step(dt,hold){
   let v=p.vx*tx+p.vy*ty;
   if(!p.ground&&p.air>.3){
    const off=Math.acos(clamp(v/sp,-1,1));
-   if(off<.3&&s>.05){p.combo++;v=sp*1.04+30;p.glow=Math.min(1,p.combo/4);sing(p.combo);burst(p.x,f,12+p.combo*2,'#fff6c8');if(state==='play'){gain(p.combo);if(save.learned<4)save.learned++}}
+   if(off<.3&&s>.05){p.combo++;v=sp*1.04+30;p.glow=Math.min(1,p.combo/4);sing(p.combo);burst(p.x,f,12+p.combo*2,'#fff6c8');if(state==='play'){buzz('LIGHT');gain(p.combo);if(save.learned<4)save.learned++}}
    else{p.combo=0;p.glow=0;v=Math.max(v,sp*.62);p.squash=1;puff(p.x,f)}
   }
   v*=1-.055*dt;
@@ -146,7 +151,7 @@ function gather(){
   if(i.t==='l'&&d<r){i.gone=1;if(state==='play')gain(1);chime();burst(i.x,y,3,'#ffe27a')}
   else if(i.t==='w'&&d<95){i.gone=1;p.vx=Math.min(1350,p.vx*1.15+190);p.vy=Math.min(p.vy,-240);whoosh();burst(i.x,y,16,'#ffffff')}
   else if(i.t==='c'&&!i.hit&&Math.abs(i.x-p.x)<85&&Math.abs(y-p.y)<34&&p.vy>0){i.hit=1;p.vy=-Math.max(420,p.vy*.75);p.vx+=60;p.air=.1;sing(2);burst(i.x,y,10,'#ffffff')}
-  else if(i.t==='p'&&d<150&&state==='play'){i.gone=1;if(!save.pals.includes(i.k))save.pals.push(i.k);gain(25);joy();burst(i.x,y,40,'#ffd23f');say(land(i.k));drawPals();keep()}
+  else if(i.t==='p'&&d<150&&state==='play'){i.gone=1;if(!save.pals.includes(i.k))save.pals.push(i.k);gain(25);joy();buzz('HEAVY');burst(i.x,y,40,'#ffd23f');say(land(i.k));drawPals();keep()}
  }
 }
 function say(l){const h=$('hello');h.lang=l.lang;h.textContent=l.hi;h.classList.add('on');msgT=2.6}
@@ -170,6 +175,9 @@ function music(){
  if(Math.random()<.62)note(hz(3+Math.random()*7|0),.055,1.3,'triangle');
  if(Math.random()<.2)note(hz(Math.random()<.5?0:3)/2,.12,2.6);
 }
+
+// ---- Vibration, in the iPhone app only
+const buzz=style=>{try{window.Capacitor?.Plugins?.Haptics?.impact({style})?.catch?.(()=>{})}catch(e){}};
 
 // ---- Drawing helpers
 const circ=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,T);c.fill()};

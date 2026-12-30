@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.ali12rezamax.hellohills",
+  "appName": "Hello, hills",
+  "webDir": "www",
+  "backgroundColor": "#f7a072",
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}
