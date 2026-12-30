@@ -1,7 +1,7 @@
 import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=5';
 import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=2';
 import * as THREE from './lib/three.module.min.js';
-import{band}from'./music.js?v=5';
+import{band}from'./music.js?v=6';
 import {songOf} from './songs.js?v=1';
 import{world as net}from"./world.js?v=4";
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
@@ -277,7 +277,7 @@ function enter(z){
  // every stage is a new country
  const up=z.n!==stage;if(up){leg++;theme(route[leg%route.length]);stage=z.n;if(!quiet&&stage>save.stage)save.stage=stage;keep();sfx.win();flash()}
  const won=stamp(),kn=save.seen[z.k]<4;if(won){sfx.win();for(let i=0;i<3;i++)burst(x,y+1.500,-s-3,12,9,.1,goldM)}
- const tune='♪ '+songOf(route[leg%route.length]).n,tip=z.k==='boss'?'Grab 3 rockets to shoot it down':kn?{run:'Swipe left, right, up, down',fly:'Tap to flap, swipe left and right',jump:'Tap to jump, swipe left and right'}[z.k]:'',land=route[leg%route.length].name;
+ const tune='♪ '+songOf(route[leg%route.length]).n,tip=save.mute&&z.k==='run'&&!up&&!quiet?'Sound is off. Turn it on at the top':z.k==='boss'?'Grab 3 rockets to shoot it down':kn?{run:'Swipe left, right, up, down',fly:'Tap to flap, swipe left and right',jump:'Tap to jump, swipe left and right'}[z.k]:'',land=route[leg%route.length].name;
  if(z.k==='run')say(land,won||(up?'Level '+stage+' '+tune:tip||tune));else say({fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],tip);
  if(z.k==='fly'){vy=12;ground=false;flapT=0;sfx.flap()}if(mode!=='run')slide=0}
 let zone=null;
@@ -324,7 +324,11 @@ function draw(dt){
 
 // ================= Sound
 let ac,out,noise,song;
-function wake(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=save.mute?0:.4;out.connect(ac.destination);song=band(ac,out);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch(e){ac=null}}
+// iPhones mute web games in silent mode unless the page says that it plays media; older ones need a silent sound file running
+let hush=null;
+function loud(){try{if(navigator.audioSession){if(navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';return}if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;if(!hush){const n=8000,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);b.fill(128,44);hush=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hush.loop=true;hush.setAttribute('playsinline','')}if(!save.mute&&hush.paused)hush.play().catch(()=>{})}catch(e){}}
+const LOUD=.8;
+function wake(){loud();if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=save.mute?0:LOUD;{const l=ac.createDynamicsCompressor();l.threshold.value=-6;l.ratio.value=16;l.attack.value=.002;l.release.value=.1;out.connect(l).connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});song=band(ac,out);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch(e){ac=null}}
 function note(f,vol,len,type='sine',at=0,to){if(!ac||state==='menu'&&!closet||quiet)return;const o=ac.createOscillator(),e=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(e).connect(out);o.start(t);o.stop(t+len+.02)}
 function hiss(vol,len,f,type='highpass'){if(!ac||state==='menu'&&!closet||quiet)return;const o=ac.createBufferSource(),q=ac.createBiquadFilter(),e=ac.createGain(),t=ac.currentTime;o.buffer=noise;q.type=type;q.frequency.value=f;e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(q).connect(e).connect(out);o.start(t,R()*.5);o.stop(t+len)}
 let quiet=false,cn=0,lastCoin=0;
@@ -371,7 +375,7 @@ function openCloset(){wake();state='menu';quiet=false;zone=null;begin(1);mode='r
 function shutCloset(){closet=false;$('closet').hidden=true;dress();zone=null;begin(1);hud()}
 $('skin').onclick=openCloset;$('oshut').onclick=shutCloset;const turn=d=>{look=(look+d+SKINS.length)%SKINS.length;sfx.swish();showOutfit()};$('oless').onclick=()=>turn(-1);$('omore').onclick=()=>turn(1);
 $('buy').onclick=()=>{const k=SKINS[look];if(!save.own.includes(look)){if(save.coins<k[1])return;save.coins-=k[1];save.own.push(look);v=0;for(let i=0;i<3;i++)burst(0,1.500,-s,14,9,.09,goldM);sfx.win();buzz('HEAVY')}else sfx.coin();save.skin=look;keep();showOutfit()};
-$('snd').onclick=e=>{save.mute=!save.mute;wake();if(out)out.gain.value=save.mute?0:.4;keep();hud();e.currentTarget.blur()};
+$('snd').onclick=e=>{save.mute=!save.mute;wake();if(out)out.gain.value=save.mute?0:LOUD;if(save.mute)hush?.pause();keep();hud();e.currentTarget.blur()};
 $('share').onclick=async()=>{const o=state==='over',text=`🏃🪽 I reached level ${o?stage:save.stage} in Run Fly Jump with ${(o?Math.round(score):save.best).toLocaleString()} points! Can you beat me?`,url='https://ali12reza-max.github.io/hello-hills/rush/?'+new URLSearchParams({n:save.name||'Friend',s:o?Math.round(score):save.best}),done=t=>{$('share').textContent=t;setTimeout(()=>$('share').textContent='Share',1600)};
  try{const P=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Share;if(P){await P.share({text,url});return}if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError'||/cancel/i.test(e?.message||''))return}
  try{await navigator.clipboard.writeText(text+'\n'+url);done('Copied!')}catch(e){done('Could not copy')}};
@@ -382,7 +386,7 @@ cv.addEventListener('pointermove',e=>{if(!t0||t0.id!==e.pointerId)return;const a
 cv.addEventListener('pointerup',e=>{if(t0&&t0.id===e.pointerId){if(!t0.fly)act('tap');t0=null}});cv.addEventListener('pointercancel',()=>t0=null);cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 const KEY={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',Space:'tap',ArrowDown:'down',KeyS:'down'};
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'||e.code==='KeyP')return state==='play'?pause():state==='pause'?play():0;if(closet){if(e.code==='ArrowLeft')turn(-1);else if(e.code==='ArrowRight')turn(1);else if(e.code==='Escape')shutCloset();return}if(state!=='play'){if((e.code==='Space'||e.code==='Enter')&&!e.target.closest?.('button,input')&&$('board').hidden){e.preventDefault();play()}return}if(KEY[e.code]){e.preventDefault();act(KEY[e.code])}});
-addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('resize',size);
+addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();hush?.pause()}});for(const e of['touchend','click','keydown'])addEventListener(e,()=>{if(ac&&!document.hidden)wake()},{capture:true,passive:true});addEventListener('resize',size);
 
 // A careful robot runner: plays behind the menu and checks that every course can be finished.
 let botS=-9;function bot(){

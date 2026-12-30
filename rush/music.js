@@ -48,6 +48,6 @@ export function band(ac,dest){
   for(const[m,l,late]of S.at.get(p)||[]){const n=m-9,len=st*l*.94,at=t+late*st;lead(at,n,len,(calm?.12:fly?.12:.15)+heat*.02,fly&&!'bell kalimba steel koto'.includes(S.lead)?'flute':S.lead);
    if(boss)tone(at,hz(n-12),len,.07,{cut:1600,det:12});else if(again&&!calm&&!fly)tone(at,hz(n-12),len,.045,{cut:1800,det:7})}
  }
- let next=0,i=0,was='',land=null;
- return{step,tick(part,stage,heat,L){if(!part){next=0;return}const now=ac.currentTime;if(next<now)next=now+.05;if(L!==land||was==='calm'&&part!=='calm'){i=0;land=L}was=part;const S=songOf(L);while(next<now+.16){const st=60/(S.bpm*(part==='calm'?.8:Math.min(1.280,1+(stage-1)*.03)))/4;step(i++,next,st,part,stage,heat,L);next+=st}}}
+ let next=0,i=0,was='',land=null,seen=0,gap=.02;
+ return{step,tick(part,stage,heat,L){if(!part){next=0;return}const now=ac.currentTime;/* a busy phone calls less often: then write further ahead, so that there are no holes */gap=Math.max(Math.min(1,now-seen),gap*.97);seen=now;if(next<now)next=now+.05;if(L!==land||was==='calm'&&part!=='calm'){i=0;land=L}was=part;const S=songOf(L);while(next<now+Math.min(1.500,.16+gap*2)){const st=60/(S.bpm*(part==='calm'?.8:Math.min(1.280,1+(stage-1)*.03)))/4;step(i++,next,st,part,stage,heat,L);next+=st}}}
 }
