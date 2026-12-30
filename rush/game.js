@@ -1,7 +1,8 @@
-import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=4';
+import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=5';
 import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=2';
 import * as THREE from './lib/three.module.min.js';
-import{band}from'./music.js?v=3';
+import{band}from'./music.js?v=5';
+import {songOf} from './songs.js?v=1';
 import{world as net}from"./world.js?v=4";
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
 let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,ids:{},seen:{},been:[]};
@@ -276,8 +277,8 @@ function enter(z){
  // every stage is a new country
  const up=z.n!==stage;if(up){leg++;theme(route[leg%route.length]);stage=z.n;if(!quiet&&stage>save.stage)save.stage=stage;keep();sfx.win();flash()}
  const won=stamp(),kn=save.seen[z.k]<4;if(won){sfx.win();for(let i=0;i<3;i++)burst(x,y+1.500,-s-3,12,9,.1,goldM)}
- const tip=z.k==='boss'?'Grab 3 rockets to shoot it down':kn?{run:'Swipe left, right, up, down',fly:'Tap to flap, swipe left and right',jump:'Tap to jump, swipe left and right'}[z.k]:'',land=route[leg%route.length].name;
- if(z.k==='run')say(land,won||(up?'Level '+stage+', faster!':tip||'Level '+stage));else say({fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],tip);
+ const tune='♪ '+songOf(route[leg%route.length]).n,tip=z.k==='boss'?'Grab 3 rockets to shoot it down':kn?{run:'Swipe left, right, up, down',fly:'Tap to flap, swipe left and right',jump:'Tap to jump, swipe left and right'}[z.k]:'',land=route[leg%route.length].name;
+ if(z.k==='run')say(land,won||(up?'Level '+stage+' '+tune:tip||tune));else say({fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],tip);
  if(z.k==='fly'){vy=12;ground=false;flapT=0;sfx.flap()}if(mode!=='run')slide=0}
 let zone=null;
 function update(dt){
@@ -329,7 +330,7 @@ function hiss(vol,len,f,type='highpass'){if(!ac||state==='menu'&&!closet||quiet)
 let quiet=false,cn=0,lastCoin=0;
 const buzz=style=>{try{window.Capacitor?.Plugins?.Haptics?.impact({style})?.catch?.(()=>{})}catch(e){}};
 const sfx={coin(){cn=time-lastCoin<.5?Math.min(cn+1,9):0;lastCoin=time;note(880*2**([0,2,4,5,7,9,11,12,14,16][cn]/12),.13,.16,'triangle')},jump(){note(240,.18,.16,'triangle',0,520)},flap(){hiss(.28,.16,700,'bandpass');note(180,.14,.12,'triangle',0,330)},swish(){hiss(.14,.1,2200)},boom(){hiss(.7,.5,500,'lowpass');note(120,.6,.45,'sine',0,30)},close(){note(660,.14,.18,'triangle',0,1320)},bomb(){hiss(.35,.25,420,'lowpass')},win(){[0,4,7,12].forEach((n,i)=>note(440*2**(n/12),.14,.3,'triangle',i*.07))}};
-function music(){song?.tick(save.mute||quiet||document.hidden||state==='pause'?'':state==='play'?zone?.k||'run':'calm',stage,Math.min(1,combo/6))}
+function music(){song?.tick(save.mute||quiet||document.hidden||state==='pause'?'':state==='play'?zone?.k||'run':'calm',stage,Math.min(1,combo/6),here)}
 
 // ================= Screens and controls
 function flash(){const e=$('flash');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}

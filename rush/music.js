@@ -1,10 +1,10 @@
-// The soundtrack, played live by code: one song whose band changes with the part of the game.
-// Notes are semitones from A. Each bar is 16 steps; a melody note is [step, pitch, length].
-const A_ROOT=[0,-4,3,-2,0,-4,3,-2],B_ROOT=[-4,-2,0,3,-4,-2,0,0],BOSS_ROOT=[0,0,1,0,0,0,-2,-1],MINOR=new Set([0]);
-const HOOK=[[[0,7,3],[3,7,3],[6,5,2],[8,3,4],[12,0,4]],[[0,3,3],[3,3,3],[6,5,2],[8,0,8]],[[0,7,3],[3,7,3],[6,10,2],[8,7,4],[12,3,4]],[[0,5,3],[3,5,3],[6,3,2],[8,2,4],[12,-2,4]],
- [[0,7,3],[3,7,3],[6,5,2],[8,3,4],[12,7,4]],[[0,8,6],[6,7,2],[8,3,8]],[[0,12,3],[3,10,3],[6,7,2],[8,10,4],[12,7,4]],[[0,5,6],[6,7,2],[8,2,4],[12,5,4]]];
-const CHORUS=[[[0,8,8],[8,7,4],[12,3,4]],[[0,10,8],[8,5,8]],[[0,12,6],[6,10,2],[8,7,8]],[[0,3,4],[4,7,4],[8,10,8]],[[0,8,8],[8,12,8]],[[0,10,6],[6,8,2],[8,5,8]],[[0,7,4],[4,3,4],[8,0,8]],[[0,0,2],[2,3,2],[4,7,2],[6,12,2],[8,12,8]]];
-const RIFF=[[0,0,2],[3,0,2],[6,1,2],[8,0,2],[11,-2,2],[14,1,2]];
+// The soundtrack, played live by code: the song of the country you are in, with a band that changes with the part of the game.
+import {songOf} from './songs.js?v=1';
+// drums on 16 steps (12 in three-time): K kick, S snare, o low drum, t high drum, h shaker, b bell, g gong
+const BEAT={rock:['K...S...K.K.S...','h.h.h.h.h.h.h.h.'],march:['K...S...K...S.SS','..t...t...t...t.'],polka:['K...K...K...K...','..S...S...S...S.'],jig:['K..S..K..S..','h.hh.hh.hh.h'],waltz:['K...S...S...','h...h...h.h.'],latin:['K..K..K.K..K..K.','h.b.hbh.b.h.hbh.'],
+ balkan:['K..K..S.K..KS.S.','h.h.h.h.h.h.h.h.'],arab:['o.t...t.o...t.tt','h..h..h.h..h..h.'],dhol:['o..to.t.o.ot.tt.','h.h.h.h.h.h.h.h.'],taiko:['o.......o..o....','..t...t.....t.t.'],gong:['g.......o.......','t.t.t.t.t.t.t.tt'],samba:['K..KK..KK..KK..K','h.thh.thhth.h.th'],
+ tango:['K...K...K...K.S.','......h.......h.'],africa:['o..o..o...o.o...','t.h.th.ht.h.th.h'],island:['K.....S.K.K...S.','..h...h...h...h.']};
+const VOICE={fife:['triangle',5200,1,.02],bassoon:['sawtooth',1300,0,.02],koto:['triangle',4200,2],accordion:['square',2600,0,.02,9],flute:['sine',0,1,.05],fiddle:['sawtooth',3000,1,.04,5],brass:['sawtooth',2600,0,.02,6],reed:['square',1900,1,.03],bell:['sine',0,3],erhu:['sawtooth',2100,1,.06],synth:['square',2600,0,.01,6],pluck:['sawtooth',2800,2],oud:['sawtooth',2000,2],sitar:['sawtooth',4200,2,.004,4],pan:['triangle',2600,1,.04],kalimba:['sine',0,3],steel:['triangle',5000,3]};
 export function band(ac,dest){
  const noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const mix=ac.createGain(),squash=ac.createDynamicsCompressor(),duck=ac.createGain(),echo=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();
@@ -18,31 +18,36 @@ export function band(ac,dest){
  function hit(t,len,vol,f,type='highpass'){const o=ac.createBufferSource(),l=ac.createBiquadFilter(),e=ac.createGain();o.buffer=noise;l.type=type;l.frequency.value=f;e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0004,t+len);o.connect(l).connect(e).connect(mix);o.start(t,Math.random()*.6);o.stop(t+len+.02)}
  const kick=(t,v=1)=>{tone(t,150,.2,.75*v,{type:'sine',slide:42,a:.002,out:mix});duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(.45,t);duck.gain.linearRampToValueAtTime(1,t+.19)};
  const snare=t=>{hit(t,.17,.34,1700);tone(t,210,.1,.25,{type:'triangle',slide:130,a:.002,out:mix})};
+// the lead of the country: short strings and bells ring out, winds and bows hold and shake a little
+ function lead(t,n,len,vol,name){const[type,cut,how,a,det]=VOICE[name]||VOICE.synth;
+  if(how>=2){const e=ac.createGain(),L=how===3?Math.max(len,.7):Math.max(.28,len*1.300);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(vol*1.350,t+.004);e.gain.exponentialRampToValueAtTime(.0004,t+L);let q=e;if(cut){const l=ac.createBiquadFilter();l.type='lowpass';l.Q.value=2;l.frequency.setValueAtTime(cut,t);l.frequency.exponentialRampToValueAtTime(600,t+L);l.connect(e);q=l}
+   for(const[m,v,d]of how===3?[[1,1,0],[name==='bell'?2.760:4,.22,0]]:det?[[1,.6,-det],[1,.6,det]]:[[1,1,0]]){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(n)*m;o.detune.value=d;g.gain.value=v;o.connect(g).connect(q);o.start(t);o.stop(t+L+.03)}
+   e.connect(duck);const s=ac.createGain();s.gain.value=.4;e.connect(s).connect(echo)}
+  else{const e=ac.createGain(),l=ac.createBiquadFilter(),A=Math.min(a||.01,len*.3);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(vol,t+A);e.gain.setValueAtTime(vol*.9,Math.max(t+A,t+len*.75));e.gain.exponentialRampToValueAtTime(.0004,t+len);l.type='lowpass';l.frequency.value=cut||6000;l.Q.value=1;l.connect(e);
+   for(const d of det?[-det,det]:[0]){const o=ac.createOscillator();o.type=type;o.frequency.value=hz(n);o.detune.value=d;if(how===1&&len>.24){const w=ac.createOscillator(),g=ac.createGain();w.frequency.value=5.600;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(14,t+len*.6);w.connect(g).connect(o.detune);w.start(t);w.stop(t+len+.03)}o.connect(l);o.start(t);o.stop(t+len+.03)}
+   e.connect(duck);const s=ac.createGain();s.gain.value=.35;e.connect(s).connect(echo)}}
+ const drum=(q,t,v)=>{if(q==='K')kick(t,v);else if(q==='S')v<.7?hit(t,.09,.16,2600):snare(t);else if(q==='o'){tone(t,105,.32,.62*v,{type:'sine',slide:58,a:.002,out:mix});duck.gain.cancelScheduledValues(t);duck.gain.setValueAtTime(.6,t);duck.gain.linearRampToValueAtTime(1,t+.15)}else if(q==='t'){tone(t,330,.08,.2*v,{type:'triangle',slide:230,a:.002,out:mix});hit(t,.04,.09*v,3200,'bandpass')}else if(q==='h')hit(t,.035,.07*v,8500);else if(q==='b')tone(t,810,.06,.05*v,{type:'square',a:.002,out:mix});else if(q==='g'){tone(t,98,1.600,.3*v,{type:'sine',a:.004,out:mix});tone(t,233,1.100,.08*v,{type:'sine',a:.004,out:mix})}};
  // part: run, fly, jump, boss or calm; heat 0..1 opens the sound as the combo grows
- function step(i,t,st,part,stage,heat=0){
-  echo.delayTime.setValueAtTime(st*3,t);const b=i%16,bar=(i>>4)%16,sec=bar>>3,k=bar&7,key=[0,2,-2,3,-3,5][(stage-1)%6],boss=part==='boss',calm=part==='calm',fly=part==='fly',jump=part==='jump';
-  const root=(boss?BOSS_ROOT:sec?B_ROOT:A_ROOT)[k],r=root+key,third=boss?7:MINOR.has(root)?3:4,chord=[0,third,7,12];
-  if(!calm){
-   if(boss?b%4===0||b===14:fly?b===0||b===10:jump?b%4===0||b===7:b%4===0)kick(t,fly?.8:1);
-   if(b===4||b===12)fly?hit(t,.09,.16,2600):snare(t);
-   if(boss&&k===7&&b>=8&&b%2===0)snare(t);if((k===3||k===7)&&b>13&&!fly)snare(t);
-   if(b%4===2)hit(t,.09,.13,7500);else if(!fly||b%2===0)hit(t,.03,(boss||stage>3?.075:.05),9000);
-   if(b===0&&k===0)hit(t,1.300,.16,5000);
-   // bass
-   const cut=600+heat*1300+Math.min(900,stage*90);
-   if(boss){if(b%4!==0||b===0)tone(t,hz(r-24),st*.9,.3,{cut:cut*1.300,to:220})}
-   else if(fly){if(b===0||b===8)tone(t,hz(r-24),st*7,.26,{type:'triangle'})}
-   else if(jump){if([0,3,6,10,13].includes(b))tone(t,hz(r-24+(b===6||b===13?12:0)),st*1.600,.32,{type:'square',cut:cut,to:200})}
-   else if(b%4!==0)tone(t,hz(r-24+(b%8===6?12:0)),st*.95,.32,{cut,to:200})}
-  // chords
-  if(b===0)for(const n of chord.slice(0,3))tone(t,hz(r+n-(boss?12:0)),st*15.500,calm?.1:fly?.06:.042,{cut:calm?900:fly?2200:1300+heat*1500,det:9,a:calm||fly?.18:.03});
-  if(jump&&(b===2||b===5||b===10||b===13))for(const n of chord.slice(0,3))tone(t,hz(r+n),st*.8,.06,{type:'square',cut:2600,to:700});
-  // sparkle
-  if(fly||calm&&b%2===0||stage>1&&part==='run'&&sec===1){const n=chord[[0,2,1,3,2,1,3,2][(b+(k&1))%8]];tone(t,hz(r+n+12),st*1.500,fly?.06:.035,{type:'triangle',send:.6})}
-  // tune
-  if(boss){for(const[q,n,l]of RIFF)if(q===b)tone(t,hz(key+n+(k>3?12:0)),st*l,.11,{type:'sawtooth',cut:2400,to:700,det:12,send:.3});if(b===0&&k%4===3)tone(t,hz(key+12),st*14,.05,{type:'square',slide:hz(key+24),cut:3000})}
-  else for(const[q,n,l]of(sec?CHORUS:HOOK)[k])if(q===b){tone(t,hz(key+n+12),st*l*.95,calm?.12:.105,{type:fly||calm?'triangle':'square',cut:fly||calm?3800:2300+heat*2500,to:900,det:5,send:.45});if(sec&&!calm&&!fly)tone(t,hz(key+n),st*l*.95,.05,{cut:1800,det:8})}
+ function step(i,t,st,part,stage,heat=0,L=null){const S=songOf(L);
+  echo.delayTime.setValueAtTime(Math.min(.9,st*3),t);const total=S.bars*S.bar,p=i%total,b=p%S.bar,k=Math.floor(p/S.bar),again=Math.floor(i/total)%2===1,boss=part==='boss',calm=part==='calm',fly=part==='fly',jump=part==='jump',three=S.bar===12;
+  // the root sits near A, two octaves under the tune
+  const ch=S.chords[k],r=(ch[0]-9+36)%12-(((ch[0]-9+36)%12)>7?12:0),tri=ch.map(n=>r+n-ch[0]);
+  if(!calm){const[a,c]=BEAT[S.beat],A=a[b%a.length],C=c[b%c.length];
+   if(fly){if(A!=='.'&&b%(three?6:8)===0)drum(A,t,.6);if(C!=='.'&&b%4===0)drum(C,t,.8)}else{if(A!=='.')drum(A,t,1);if(C!=='.')drum(C,t,1);if((k+1)%4===0&&b>=S.bar-3)drum('S',t,1)}
+   if(boss){if(b%(three?6:4)===0&&A==='.')kick(t,1);if(b%2===0)hit(t,.03,.08,9000)}
+   if(b===0&&k===0&&!fly)hit(t,1.300,.14,5000);
+   const cut=650+heat*1300+Math.min(900,stage*90),half=three?6:8;
+   if(boss){if(b%2===0)tone(t,hz(r-24),st*1.800,.27,{cut:cut*1.300,to:220})}
+   else if(fly){if(b===0)tone(t,hz(r-24),st*(S.bar-2),.24,{type:'triangle'})}
+   else if(jump){if(b%4===0||b%half===half-2)tone(t,hz(r-24+(b%8===4?(S.drone?7:12):0)),st*1.600,.3,{type:'square',cut,to:200})}
+   else if(b%half===0||b%half===(three?4:6)||b===(three?0:10))tone(t,hz(r-24+(b%half===0&&b?7:0)),st*2.400,.32,{cut,to:200})}
+  if(b===0)for(const n of tri)tone(t,hz(n-(boss?12:0)),st*(S.bar-.5),calm?.075:fly?.055:.035,{cut:calm?900:fly?2200:1300+heat*1500,det:9,a:calm||fly?.18:.03});
+  if(!calm&&!boss&&!S.drone&&(three?b===4||b===8:b%4===2))for(const n of tri)tone(t,hz(n),st*1.100,.04,{type:'square',cut:2400,to:700});
+  if(fly&&b%2===0){const n=tri[[0,1,2,1][(b/2)%4]%tri.length];tone(t,hz(n+12),st*1.500,.045,{type:'triangle',send:.6})}
+  // the tune
+  for(const[m,l,late]of S.at.get(p)||[]){const n=m-9,len=st*l*.94,at=t+late*st;lead(at,n,len,(calm?.12:fly?.12:.15)+heat*.02,fly&&!'bell kalimba steel koto'.includes(S.lead)?'flute':S.lead);
+   if(boss)tone(at,hz(n-12),len,.07,{cut:1600,det:12});else if(again&&!calm&&!fly)tone(at,hz(n-12),len,.045,{cut:1800,det:7})}
  }
- let next=0,i=0,was='';
- return{step,tick(part,stage,heat){if(!part){next=0;return}const now=ac.currentTime;if(next<now)next=now+.05;if(was==='calm'&&part!=='calm')i=0;was=part;while(next<now+.16){const st=60/((part==='calm'?96:126)+(part==='calm'?0:Math.min(34,(stage-1)*4)))/4;step(i++,next,st,part,stage,heat);next+=st}}}
+ let next=0,i=0,was='',land=null;
+ return{step,tick(part,stage,heat,L){if(!part){next=0;return}const now=ac.currentTime;if(next<now)next=now+.05;if(L!==land||was==='calm'&&part!=='calm'){i=0;land=L}was=part;const S=songOf(L);while(next<now+.16){const st=60/(S.bpm*(part==='calm'?.8:Math.min(1.280,1+(stage-1)*.03)))/4;step(i++,next,st,part,stage,heat,L);next+=st}}}
 }
