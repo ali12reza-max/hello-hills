@@ -3,6 +3,8 @@
 <title>Foxbolt</title>
 <meta name="description" content="Swipe. Smash. Survive. A fast one-finger action game with bosses and random powers.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Foxbolt"><meta property="og:description" content="Swipe. Smash. Survive. Can you beat my score?"><meta property="og:type" content="website"><meta property="og:url" content="https://ali12reza-max.github.io/hello-hills/foxbolt/"><meta property="og:image" content="https://ali12reza-max.github.io/hello-hills/foxbolt/icon.png"><meta name="twitter:card" content="summary">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 @font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(../fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
 *{box-sizing:border-box;min-width:0}
@@ -22,6 +24,9 @@ h1{font-size:clamp(68px,19vw,140px);transform:rotate(-4deg)}h2{font-size:clamp(3
 #sub{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#sub span{background:#fff;border-radius:20px;padding:5px 16px;font-size:20px}#sub .new{background:#ffd60a}
 #play{pointer-events:auto;flex:none;width:128px;height:128px;border-radius:50%;background:#ffd60a;box-shadow:0 0 0 7px #2a1537,0 15px 0 #2a1537;display:grid;place-items:center}
 #play:active{transform:translateY(8px);box-shadow:0 0 0 7px #2a1537,0 7px 0 #2a1537}
+#more{pointer-events:auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+#more button{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 12px;border-radius:26px;background:#fff;font-size:18px;box-shadow:0 0 0 4px #2a1537,0 8px 0 #2a1537}
+#more button:active{transform:translateY(4px);box-shadow:0 0 0 4px #2a1537,0 4px 0 #2a1537}#more [hidden]{display:none!important}#share{background:#4ccf5c!important}
 #who{pointer-events:auto;display:grid;grid-template-columns:repeat(5,minmax(0,72px));gap:8px;margin-top:14px}
 #who button{background:#fff;border-radius:20px;padding:4px 2px 6px;font-size:13px;text-align:center;box-shadow:0 5px 0 #2a153755}
 #who button[aria-pressed=true]{background:#ffd60a}#who button:disabled{background:#ffffff99;cursor:default}#who canvas{width:100%;aspect-ratio:1}
@@ -36,13 +41,13 @@ h1{font-size:clamp(68px,19vw,140px);transform:rotate(-4deg)}h2{font-size:clamp(3
 @media(prefers-reduced-motion:reduce){#cards button{animation:none}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Foxbolt arena. Swipe in any direction to dash and smash. Hold to slow time and aim. On a keyboard, use the arrow keys."></canvas><div id="safe"></div>
-<div id="menu" class="ov"><h1 id="ttl">Foxbolt</h1><div id="sub"></div><button id="play" aria-label="Play"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M7 4.500v15a1.200 1.200 0 0 0 1.800 1l12-7.500a1.200 1.200 0 0 0 0-2l-12-7.500A1.200 1.200 0 0 0 7 4.500z" fill="#2a1537"/></svg></button><div id="who"></div></div>
+<div id="menu" class="ov"><h1 id="ttl">Foxbolt</h1><div id="sub"></div><button id="play" aria-label="Play"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M7 4.500v15a1.200 1.200 0 0 0 1.800 1l12-7.500a1.200 1.200 0 0 0 0-2l-12-7.500A1.200 1.200 0 0 0 7 4.500z" fill="#2a1537"/></svg></button><div id="more"><button id="daily"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a1537" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="#ffd60a"/><path d="M3 10h18M8 2.500V6M16 2.500V6"/><path d="m12 11.500 1 2.200 2.400.2-1.800 1.600.5 2.300-2.100-1.200-2.100 1.200.5-2.300-1.800-1.600 2.400-.2z" fill="#ff3d6e" stroke="none"/></svg><span id="dailyt">Daily</span></button><button id="share"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2a1537" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3M7.500 7 12 2.800 16.500 7M6 11H4.500v10h15V11H18"/></svg><span id="sharet" aria-live="polite">Share</span></button></div><div id="who"></div></div>
 <div id="pow" class="ov" hidden><h2>Pick a power</h2><div id="cards"></div></div>
 <div id="bar"><button class="r" id="snd" aria-label="Sound"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#2a1537" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500z" fill="#2a1537"/><path id="on" d="M15.500 9a4 4 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/><path id="off" d="m16 9.500 5 5m0-5-5 5"/></svg></button><button class="r" id="pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 24 24" fill="#2a1537"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
 <script>{
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),T=Math.PI*2,R=Math.random;
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,INK='#2a1537';
-let save={best:0,wave:0,smash:0,who:0,mute:false,taught:0};
+let save={best:0,wave:0,smash:0,who:0,mute:false,taught:0,day:{d:'',best:0,wave:0}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('foxbolt')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('foxbolt',JSON.stringify(save))}catch(e){}};
 
@@ -71,6 +76,11 @@ const POW={
  fury:['More fury',3,S('<circle cx="24" cy="26" r="18" fill="#ff3d3d"/><path d="m12 18 9 5M36 18l-9 5M15 36q9-8 18 0" stroke-width="4"/><path d="M14 8 11 2M24 6V1M34 8l3-6"/>')],
  hard:['Hard hit',2,S('<rect x="8" y="6" width="28" height="17" rx="4" fill="#9fb0c8"/><path d="M19 23h7v21h-7z" fill="#b9783c"/>')]};
 
+// ---- Daily challenge: the date decides the waves, arenas, bosses and power cards, so everyone gets the same day.
+const LINK='https://ali12reza-max.github.io/hello-hills/foxbolt/',today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()+''},dayName=()=>new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const seeded=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let daily='',G=R;const reseed=k=>{G=daily?seeded(Math.imul(+daily,2654435761|0)^Math.imul(k,40503)):R};
+
 // ---- State
 const BOSS0=['king','eye','bull'];
 let W=0,H=0,D=1,u=1,A,state='menu',time=0,ts=1,stop=0,shake=0,flash=0,h,en,shots,parts,texts,fires,later,rings,objs,wave=0,world=0,phase,phT,queue,score=0,combo=0,comT=0,lv,mod='',lastMod='',aim=null,slow=1,floor,fg,zaps,drops,mega=0,overT=0,news=false,dashes=0,boss=null,beams=[],cuts=[],rage=0,fury=0,order=BOSS0,kills=0,smashed=0;
@@ -91,9 +101,10 @@ const cx=()=>(A.x+A.r)/2,cy=()=>(A.y+A.b)/2,L=k=>lv[k]||0;
 
 // ---- Starting, waves and what comes in them
 function begin(demo){
+ if(demo)daily='';
  h={x:0,y:0,r:17,vx:0,vy:0,hp:4,max:4,pip:3,pipT:0,dash:0,inv:1.200,id:0,dx:1,dy:0,sq:0,trail:[]};
- en=[];shots=[];parts=[];texts=[];fires=[];later=[];rings=[];objs=[];zaps=[];drops=[];lv={};wave=0;world=0;score=0;combo=0;comT=0;mega=0;slow=1;aim=null;stop=0;shake=0;smashed=0;boss=null;beams=[];cuts=[];rage=0;fury=0;kills=0;order=shuffle([...BOSSES]);news=false;lastMod='';
- size();h.x=cx();h.y=cy()+60;if(!demo){const p=HEROES[save.who][4];if(p)take(p)}next();
+ en=[];shots=[];parts=[];texts=[];fires=[];later=[];rings=[];objs=[];zaps=[];drops=[];lv={};wave=0;world=0;score=0;combo=0;comT=0;mega=0;slow=1;aim=null;stop=0;shake=0;smashed=0;boss=null;beams=[];cuts=[];rage=0;fury=0;kills=0;reseed(0);order=shuffle([...BOSSES]);news=false;lastMod='';
+ size();h.x=cx();h.y=cy()+60;if(!demo&&!daily){const p=HEROES[save.who][4];if(p)take(p)}next();
 }
 const maxPip=()=>3+L('pips');
 function take(k){lv[k]=L(k)+1;if(k==='heart'){h.max++;h.hp=Math.min(h.max,h.hp+2)}if(k==='pips')h.pip=maxPip()}
@@ -101,27 +112,29 @@ const KIND={ // radius, health, colour, points, cost, first wave
  blob:[17,1,'#7b3fe4',10,1,1],dart:[16,1,'#ff4d4d',20,1.500,2],spit:[19,1,'#2f6fed',25,2,3],bomb:[18,1,'#33324a',20,1.600,4],tank:[30,3,'#c2338f',50,3,6],mini:[11,1,'#e667b8',8,.5,99],hop:[18,1,'#1c9c4b',25,1.800,7],king:[62,18,'#e8303f',400,0,99],eye:[56,16,'#7a2fd0',400,0,99],bull:[58,18,'#d9480f',400,0,99],
  beam:[19,1,'#00a7b5',30,2.200,5],ninja:[16,1,'#1d1b2e',30,2,6]},BOSSES=['king','eye','bull'];
 function next(){
- if(state!=='menu')keep();wave++;const w=wave;queue=[];boss=null;objs=[];phase='fight';phT=0;beams=[];h.pip=maxPip();shots=[];
+ if(state!=='menu')keep();wave++;const w=wave;reseed(w);queue=[];boss=null;objs=[];phase='fight';phT=0;beams=[];h.pip=maxPip();shots=[];
  if(w%5===0){const n=w/5;queue.push([.3,order[(n-1)%3]]);if(w>=20)queue.push([4,order[n%3]]);if(w>=30)queue.push([8,order[(n+1)%3]]);say('BOSS!','#ff3d6e')}
  else{
-  let b=3+w*1.700+Math.max(0,w-7)**1.600,t=.25;const all=Object.keys(KIND).filter(k=>KIND[k][5]<=w),fav=all[all.length*R()|0];
-  while(b>0){const n=1+R()*Math.min(5,1+w/2)|0;for(let i=0;i<n&&b>0;i++){const k=R()<.4?fav:all[all.length*R()|0];b-=KIND[k][4];queue.push([t+i*.08,k])}t+=clamp(1.250-w*.05,.35,1.250)}
+  let b=3+w*1.700+Math.max(0,w-7)**1.600,t=.25;const all=Object.keys(KIND).filter(k=>KIND[k][5]<=w),fav=all[all.length*G()|0];
+  while(b>0){const n=1+G()*Math.min(5,1+w/2)|0;for(let i=0;i<n&&b>0;i++){const k=G()<.4?fav:all[all.length*G()|0];b-=KIND[k][4];queue.push([t+i*.08,k,G(),G()])}t+=clamp(1.250-w*.05,.35,1.250)}
   say(w===1?'GO!':'WAVE '+w,'#fff');
  }
- const m=['','posts','barrels','saw','ice'].filter(x=>x!==lastMod);mod=w<3||w%5===0?w%5===0&&w>5?'barrels':'':m[m.length*R()|0];lastMod=mod;
- const put=(t,r,n)=>{for(let i=0;i<n;i++)for(let k=0;k<20;k++){const x=A.x+60+R()*(A.r-A.x-120),y=A.y+70+R()*(A.b-A.y-140);if(hyp(x-h.x,y-h.y)>90&&objs.every(o=>hyp(o.x-x,o.y-y)>o.r+r+50)){objs.push({t,x,y,r,k:0,a:R()*T});break}}};
+ const m=['','posts','barrels','saw','ice'].filter(x=>x!==lastMod);mod=w<3||w%5===0?w%5===0&&w>5?'barrels':'':m[m.length*G()|0];lastMod=mod;
+ const put=(t,r,n)=>{for(let i=0;i<n;i++)for(let k=0;k<20;k++){const x=A.x+60+G()*(A.r-A.x-120),y=A.y+70+G()*(A.b-A.y-140);if((daily||hyp(x-h.x,y-h.y)>90)&&objs.every(o=>hyp(o.x-x,o.y-y)>o.r+r+50)){objs.push({t,x,y,r,k:0,a:G()*T});break}}};
  if(mod==='posts')put('post',24,4);if(mod==='barrels')put('barrel',19,5);if(mod==='saw')put('saw',30,w>10?3:2);
+ if(daily)objs=objs.filter(o=>hyp(o.x-h.x,o.y-h.y)>85);
  beatOn=0;
 }
-function spawn(k,x,y){
- const K=KIND[k];if(x===undefined)for(let i=0;i<12;i++){x=A.x+40+R()*(A.r-A.x-80);y=A.y+40+R()*(A.b-A.y-80);if(hyp(x-h.x,y-h.y)>150)break}
+function spawn(k,x,y,fx,fy){
+ const K=KIND[k];if(daily&&fx!==undefined){x=A.x+40+fx*(A.r-A.x-80);y=A.y+40+fy*(A.b-A.y-80);if(hyp(x-h.x,y-h.y)<150){x=A.x+A.r-x;y=A.y+A.b-y}}
+ if(x===undefined)for(let i=0;i<12;i++){x=A.x+40+R()*(A.r-A.x-80);y=A.y+40+R()*(A.b-A.y-80);if(hyp(x-h.x,y-h.y)>150)break}
  const isBoss=BOSSES.includes(k);if(isBoss){x=cx();y=A.y+110}
  const e={k,x,y,r:K[0],hp:K[1]+(BOSSES.includes(k)?(wave/5-1)*12:k==='bomb'?0:Math.max(0,Math.floor((wave-3)/5))),vx:0,vy:0,born:k==='mini'?.15:isBoss?.9:.6,t:R()*1.500+.6,st:0,hit:0,id:-1,a:R()*T,n:0,boss:isBoss};e.max=e.hp;en.push(e);if(isBoss)boss=e;return e}
 function say(s,c){if(state==='menu')return;texts.push({x:cx(),y:cy()-70,s,c,t:1.100,big:1})}
 const word=(x,y,s,c='#fff')=>texts.push({x,y,s,c,t:.7});
-function shuffle(a){for(let i=a.length;i>1;){const j=R()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function shuffle(a){for(let i=a.length;i>1;){const j=G()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function offer(){
- phase='pick';state='pick';release();const ks=shuffle(Object.keys(POW).filter(k=>L(k)<POW[k][1])).slice(0,3);if(!ks.length){state='play';return next()}
+ phase='pick';state='pick';release();reseed(1000+wave);const ks=shuffle(Object.keys(POW)).filter(k=>L(k)<POW[k][1]).slice(0,3);if(!ks.length){state='play';return next()}
  $('cards').innerHTML=ks.map(k=>`<button id="pow-${k}" data-k="${k}">${POW[k][2]}<span>${POW[k][0]}</span><i>${'★'.repeat(L(k)+1)}</i></button>`).join('');
  pickAt=performance.now()+260;$('pow').hidden=false;hud();[0,2,4].forEach((n,i)=>note(hz(10+n),.12,.25,'triangle',i*.06));
 }
@@ -168,7 +181,7 @@ function kill(e,dx,dy){
 function ouch(){if(h.inv>0||h.dash>0||mega>0||state==='over')return;h.hp--;h.inv=1.600;combo=0;stop=.12;shake=1.200;flash=1;note(90,.3,.35,'sawtooth');buzz('HEAVY');burst(h.x,h.y,20,'#fff',360);
  for(const e of en)if(!e.boss){const dx=e.x-h.x,dy=e.y-h.y,q=hyp(dx,dy)||1;if(q<170){e.vx=dx/q*460;e.vy=dy/q*460}}
  if(h.hp<=0){if(state==='menu'){h.hp=3}else over()}}
-function over(){state='over';overT=1.100;release();splat(h.x,h.y,30,HEROES[save.who][2],0,0);[9,7,5,2].forEach((n,i)=>note(hz(n),.16,.5,'square',i*.13));news=score>save.best;save.best=Math.max(save.best,score);save.wave=Math.max(save.wave,wave);keep()}
+function over(){state='over';overT=1.100;release();splat(h.x,h.y,30,HEROES[save.who][2],0,0);[9,7,5,2].forEach((n,i)=>note(hz(n),.16,.5,'square',i*.13));news=score>(daily?save.day.d===daily?save.day.best:0:save.best);if(daily){if(save.day.d!==daily)save.day={d:daily,best:0,wave:0};if(score>save.day.best)save.day={d:daily,best:score,wave}}save.best=Math.max(save.best,score);save.wave=Math.max(save.wave,wave);keep()}
 function splat(x,y,r,c,dx,dy){fg.save();rr(fg,A.x,A.y,A.r-A.x,A.b-A.y,26);fg.clip();fg.globalAlpha=.6;circ(fg,x,y,r*1.050,c);for(let i=0;i<9;i++){const a=R()*T,d=r*(.7+R()*1.300);circ(fg,x+Math.cos(a)*d+dx*d*.9,y+Math.sin(a)*d+dy*d*.9,r*(.12+R()*.32),c)}fg.restore()}
 function burst(x,y,n,c,v,bx=0,by=0){if(calm.matches)n=n>>2;for(let i=0;i<n&&parts.length<260;i++){const a=R()*T,s=v*(.25+R()*.75);parts.push({x,y,vx:Math.cos(a)*s+bx,vy:Math.sin(a)*s+by,t:.35+R()*.3,r:2+R()*5,c})}}
 
@@ -242,7 +255,7 @@ function step(dt){
  en=en.filter(e=>!e.dead);if(comT>0&&(comT-=dt)<=0)combo=0;
  // wave flow
  phT+=dt;
- if(phase==='fight'){while(queue.length&&queue[0][0]<phT){if(en.length>45)break;spawn(queue.shift()[1])}
+ if(phase==='fight'){while(queue.length&&queue[0][0]<phT){if(en.length>45)break;const q=queue.shift();spawn(q[1],undefined,undefined,q[2],q[3])}
   if(queue.length&&!en.length&&phT>.4)phT=Math.max(phT,queue[0][0]);
   if(!queue.length&&!en.length&&!later.length){phase='clear';phT=0;rings.push({x:h.x,y:h.y,r:300,t:.5,c:'#fff'});joy()}}
  else if(phase==='clear'&&phT>.45){if(state==='play'&&(wave%2===1||wave%5===0))offer();else if(state==='play'||state==='menu'){if(wave%5===0){world++;paint()}if(state==='menu'&&wave>3)begin(true);else next()}}
@@ -367,13 +380,24 @@ const open=i=>save.smash>=HEROES[i][1];
 function hud(){
  const m=state==='menu'||state==='pause'||state==='over';$('menu').hidden=!m;$('pause').style.display=state==='play'?'':'none';$('on').style.display=save.mute?'none':'';$('off').style.display=save.mute?'':'none';
  if(!m)return;$('ttl').textContent=state==='over'?score.toLocaleString():'Foxbolt';
- $('sub').innerHTML=(state==='over'?`<span>Wave ${wave}</span>`:'')+(save.best?`<span class="${news&&state==='over'?'new':''}">${news&&state==='over'?'New best!':'Best '+save.best.toLocaleString()}</span>`:'<span>Swipe to smash</span>');
+ $('sub').innerHTML=(daily?`<span>Daily ${dayName()}</span>`:'')+(state==='over'?`<span>Wave ${wave}</span>`:'')+(myBest()?`<span class="${news&&state==='over'?'new':''}">${news&&state==='over'?'New best!':'Best '+myBest().toLocaleString()}</span>`:'<span>Swipe to smash</span>');
+ $('more').style.display=state==='pause'?'none':'';$('share').hidden=state!=='over'&&!save.best;$('sharet').textContent='Share';$('dailyt').textContent=daily&&state==='over'?'Normal game':'Daily '+dayName();
  $('who').innerHTML=HEROES.map((x,i)=>`<button id="who${i}" data-i="${i}" aria-pressed="${save.who===i}" ${open(i)?'':'disabled'}><canvas width="144" height="144"></canvas>${open(i)?x[0]:save.smash+'/'+x[1]}</button>`).join('');
  $('who').style.display=state==='pause'?'none':'';
  $('who').querySelectorAll('canvas').forEach((c,i)=>{const x=c.getContext('2d');x.translate(72,92);x.scale(1.950,1.950);hero(x,i);if(!open(i)){x.globalCompositeOperation='source-atop';x.fillStyle='#8c7b99';x.fillRect(-60,-60,120,120)}});
 }
+const myBest=()=>daily?save.day.d===daily?save.day.best:0:save.best;
 function showOver(){hud()}
-function play(){if(!begun)start();if(state==='over'&&overT>0)return;wake();if(state==='pause'){state='play';hud();return}state='play';begin();hud()}
+$('daily').onclick=()=>{if(state==='over'&&overT>0)return;daily=daily&&state==='over'?'':today();play()};
+// Shares the round that just ended, or the best score from the menu.
+$('share').onclick=async()=>{
+ const o=state==='over',pts=(o?score:save.best).toLocaleString(),w=o?wave:save.wave;
+ const text=`🦊⚡ I got ${pts} points${w?` (wave ${w})`:''} in ${o&&daily?`today's Foxbolt challenge, ${dayName()}`:'Foxbolt'}! Can you beat me?`,say=t=>{$('sharet').textContent=t};
+ try{const P=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Share;if(P){await P.share({text,url:LINK});return}
+  if(navigator.share){await navigator.share({text,url:LINK});return}}catch(e){if(e?.name==='AbortError'||/cancel/i.test(e?.message||''))return}
+ try{await navigator.clipboard.writeText(text+'\n'+LINK);say('Copied!')}catch(e){const a=document.createElement('textarea');a.value=text+'\n'+LINK;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();say(ok?'Copied!':'Could not copy')}
+};
+function play(){if(!begun)start();if(state==='over'&&overT>0)return;if(daily&&state!=='pause')daily=today();wake();if(state==='pause'){state='play';hud();return}state='play';begin();hud()}
 function pause(){if(state!=='play')return;state='pause';release();keep();hud()}
 $('play').onclick=play;$('pause').onclick=pause;
 $('who').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save.who=+b.dataset.i;keep();hud()};
@@ -389,13 +413,13 @@ const DIR={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-
 addEventListener('keydown',e=>{if(e.repeat)return;
  if(state==='pick'){const b=$('cards').children[+e.key-1];if(b)b.click();return}
  if(e.code==='Escape'||e.code==='KeyP'){state==='play'?pause():state==='pause'&&play();return}
- if((e.code==='Space'||e.code==='Enter')&&state!=='play'&&!e.target.closest?.('button')){e.preventDefault();return play()}
+ if((e.code==='Space'||e.code==='Enter')&&state!=='play'&&state!=='pick'&&!e.target.closest?.('button')){e.preventDefault();return play()}
  const d=DIR[e.code];if(!d||state!=='play')return;e.preventDefault();keys[e.code]=1;setTimeout(()=>{let x=0,y=0;for(const k in keys)if(keys[k]){x+=DIR[k][0];y+=DIR[k][1]}if(!x&&!y)[x,y]=d;if(state==='play')dash(x,y)},28)});
 addEventListener('keyup',e=>{delete keys[e.code]});addEventListener('blur',()=>release());addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();keep()}});addEventListener('resize',size);
 let begun=false;function start(){if(begun)return;begun=true;begin(true);hud();requestAnimationFrame(frame)}
 start();
 // Small handle for checking the game by script.
-window.foxbolt={save,near(){const e=en.filter(e=>e.born<=0)[0];return e?{x:(e.x-h.x)*u,y:(e.y-h.y)*u}:null},info:()=>({state,wave,score,hp:h.hp,lv,mod,smashed,dashes,taught:save.taught,n:en.length,fury:fury>0,boss:boss?.k}),show(w,o){state='play';begin();if(o)order=o;wave=w-1;h.max=h.hp=9;next();hud()},
+window.foxbolt={save,plan(d,n){daily=d;state='play';begin();const o=[[...order]];for(let i=0;i<n;i++){o.push([wave,mod,queue.map(q=>q[1]+(q[2]===undefined?'':q[2].toFixed(3))).join(),objs.length]);reseed(1000+wave);o.push(shuffle(Object.keys(POW)).slice(0,3).join());next()}state='menu';begin(true);hud();return JSON.stringify(o)},near(){const e=en.filter(e=>e.born<=0)[0];return e?{x:(e.x-h.x)*u,y:(e.y-h.y)*u}:null},info:()=>({state,wave,score,hp:h.hp,lv,mod,smashed,dashes,taught:save.taught,n:en.length,fury:fury>0,boss:boss?.k}),show(w,o){state='play';begin();if(o)order=o;wave=w-1;h.max=h.hp=9;next();hud()},
  run(skill,max=300,stopWave=99){quiet=true;state='play';begin();let t=0;while(t<max&&state!=='over'&&wave<stopWave){if(state==='pick'){const b=$('cards').children;choose(b[R()*b.length|0].dataset.k)}if(skill)bot(1/60,skill);tick(1/60);t+=1/60;if(!isFinite(h.x+h.y+score))return'NaN'}quiet=false;hud();return{t:Math.round(t),wave,score,smashed}}};
 }</script></body></html>

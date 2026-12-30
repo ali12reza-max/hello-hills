@@ -19,5 +19,6 @@ Swipe to shoot across the arena like lightning and smash everything in your way.
 - Pick random powers, so no two rounds are the same.
 - Beat three giant bosses: the King, the Eye and the Bull.
 - Fill the bar and go into FURY.
+- Play the daily challenge: the same waves for everyone, every day.
 - Unlock five heroes.
 - Works without internet. No ads, no accounts, no tracking.
