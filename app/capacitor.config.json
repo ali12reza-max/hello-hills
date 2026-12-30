@@ -1,7 +1,7 @@
 {
-  "appId": "io.github.ali12rezamax.runflyjump",
-  "appName": "Run Fly Jump",
+  "appId": "io.github.ali12rezamax.cocoman",
+  "appName": "Coco Man",
   "webDir": "www",
-  "backgroundColor": "#d98a5b",
+  "backgroundColor": "#1d7f8c",
   "ios": { "contentInset": "never", "scrollEnabled": false }
 }

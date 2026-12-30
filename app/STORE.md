@@ -1,31 +1,31 @@
 # App Store text (draft)
 
-- Name: Run Fly Jump (check that it is free in App Store Connect)
-- Subtitle: 3D city runner
+- Name: Coco Man (check that it is free in App Store Connect; spare name: Coco Man Island Run)
+- Subtitle: Crazy coconut runner
 - Category: Games (Action, Casual)
 - Price: Free, no ads, no purchases
-- Keywords: runner,endless,3d,flappy,wings,rooftop,parkour,city,helicopter,arcade,fast,leaderboard,offline
+- Keywords: runner,coconut,funny,3d,island,crab,boss,jump,slide,arcade,cartoon,hero,leaderboard,offline
 - Age rating answers: cartoon or fantasy violence, mild; user-generated content, yes (nicknames only); everything else, none
 - Privacy policy: https://ali12reza-max.github.io/hello-hills/privacy.html
 - Support: https://github.com/ali12reza-max/hello-hills/issues
-- App privacy answers: collects User ID (nickname and a random number) and Gameplay Content (best score and stage), for App Functionality only, not used for tracking. Players who leave the nickname empty send nothing.
+- App privacy answers: collects User ID (nickname and a random number) and Gameplay Content (best score and level), for App Functionality only, not used for tracking. Players who leave the nickname empty send nothing.
 - Pictures: `store/`
 
 ## Description
 
-Run through the traffic. Grow wings and fly through the glass. Jump from roof to roof. Then shoot down the helicopter.
+Meet Coco Man, the hero with a coconut for a head. The whole island is thirsty, and he has the cold drinks. What could go wrong? Everything.
 
-- Three ways to move in one game: run, fly and jump.
-- Every stage is faster than the last.
-- Dodge bombs and grab three rockets to beat the helicopter boss.
-- Change lane at the last moment for close-call points.
-- Run through 194 countries, each with its flag, its own style of town and a landmark. Collect them in your passport.
-- Collect coins and unlock 10 outfits, from Ninja to Dragon.
+- Drag to steer, swipe up to jump, swipe down to slide.
+- Slip on banana peels, get a pot stuck on your head and run into the washing.
+- Hand out drinks in a row and multiply your points up to ten times.
+- Ten places, from Beach Street and Snow Village to Neon City and Volcano Road.
+- Nine surprises: coconut storms, goats, giant melons, trucks, big wind and more.
+- Two bosses chase you to the finish: King Crab and Mixer Max, who wants a coconut smoothie.
+- The game gets harder when you play well.
+- Collect coconuts and unlock 5 looks, from Pirate Coco to Golden Coco.
 - Write a nickname and climb the world list.
-- Send friends your score and dare them to beat it.
-- Music that changes with every part of the city.
 - Plays without internet too. No ads, no accounts, no tracking.
 
 ## Note for Apple's reviewer
 
-No login is needed. Nicknames on the world list are filtered in the app, players can report one from the Scores screen, and the owner removes reported names.
+No login is needed. Coco Man is an original character made for this game. Nicknames on the world list are filtered in the app, players can report one from the Scores screen, and the owner removes reported names.
