@@ -8,3 +8,9 @@ Play: https://ali12reza-max.github.io/hello-hills/
 The whole game is in `index.html`.
 
 Works on phones and computers: hold a finger, the mouse button or the space bar.
+
+# Foxbolt
+
+A fast one-finger action game: swipe to dash and smash, pick powers, beat bosses.
+
+Play: https://ali12reza-max.github.io/hello-hills/foxbolt/ (source in `foxbolt/index.html`)
