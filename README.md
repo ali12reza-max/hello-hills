@@ -14,3 +14,6 @@ Works on phones and computers: hold a finger, the mouse button or the space bar.
 A fast one-finger action game: swipe to dash and smash, pick powers, beat bosses.
 
 Play: https://ali12reza-max.github.io/hello-hills/foxbolt/ (source in `foxbolt/index.html`)
+
+
+**Run Fly Jump** (`rush/`): a 3D runner that switches between running, flying and rooftop jumping, faster every stage. Uses three.js (MIT) and Barlow Condensed (OFL), both in `rush/lib/`.
