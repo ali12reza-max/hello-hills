@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import{band}from'./music.js?v=3';
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
-let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,cam:0,seen:{}};
+let save={best:0,stage:1,from:1,coins:0,skin:0,own:[0],mute:false,name:'',scores:[],rival:null,cam:0,seen:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('runflyjump')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('runflyjump',JSON.stringify(save))}catch(e){}};
 
@@ -178,8 +179,10 @@ function act(a){ // 'tap','up','down','left','right'
 const floorAt=S=>{let q=null;for(const p of pieces)if((!p.w||Math.abs(x-p.x)<p.w/2+.15)&&S>=p.a-.15&&S<=p.b+.15&&(!q||p.y>q.y))q=p;return q};
 let why='';function crash(w=''){why=w;
  if(shield>0){shield=0;near=1.200;sfx.boom();shake=.7;if(mode==='fly')vy=6;return}
- state='over';deadT=0;combo=0;burst(x,y+1,-s,18,12,.22);ts=.35;shake=1.300;sfx.boom();buzz('HEAVY');record=stage>bestStage||score>save.best;save.best=Math.max(save.best,Math.round(score));save.coins+=got;save.from=stage;keep()}
-let shake=0,bestStage=1;
+ state='over';deadT=0;combo=0;burst(x,y+1,-s,18,12,.22);ts=.35;shake=1.300;sfx.boom();buzz('HEAVY');const pts=Math.round(score);last5=null;if(pts>0){last5={n:save.name,s:pts,g:stage};save.scores.push(last5);save.scores.sort((a,b)=>b.s-a.s);save.scores.length=Math.min(save.scores.length,10);if(!save.scores.includes(last5))last5=null}record=stage>bestStage||score>save.best;save.best=Math.max(save.best,Math.round(score));save.coins+=got;save.from=stage;keep()}
+let shake=0,bestStage=1,last5=null,target=null;
+// The score to beat: a friend's challenge first, then the next one up on this phone.
+function aimScore(){const c=[];if(save.rival&&save.rival.s>score)c.push(save.rival);else for(const q of save.scores)if(q.s>score)c.push(q);target=c.sort((a,b)=>a.s-b.s)[0]||null}
 function enter(z){
  mode=z.k==='boss'?'run':z.k;if(heli===1){heli=3;heliT=0}if(z.k==='boss'){heli=1;heliHp=3;heliT=0}save.seen[z.k]=(save.seen[z.k]||0)+1;if(z.k==='run'&&z.n!==stage){stage=z.n;theme(stage);if(stage>save.stage)save.stage=stage;keep();say('Stage '+stage,'Faster!');sfx.win()}
  else if(state==='play')say({run:'Run',fly:'Fly',jump:'Jump',boss:'Boss!'}[z.k],z.k==='boss'?'Grab 3 rockets to shoot it down':save.seen[z.k]<5?z.k==='run'?'Swipe left, right, up, down':z.k==='fly'?save.cam?'Tap to flap':'Tap to flap, swipe left and right':save.cam?'Tap to jump, tap again in the air':'Tap to jump, swipe left and right':'');
@@ -227,15 +230,14 @@ function draw(dt){
  for(const c of coins)c.o.rotation.y=time*4+c.s*.3;extras(dt);hero.visible=!(near>0&&near<5&&Math.sin(time*45)>.4&&state==='play');pose(dt);renderer.render(scene,camera)}
 
 // ================= Sound
-let ac,out,noise,nb=0,bt=0;
-function wake(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=save.mute?0:.4;out.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch(e){ac=null}}
+let ac,out,noise,song;
+function wake(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=save.mute?0:.4;out.connect(ac.destination);song=band(ac,out);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}catch(e){ac=null}}
 function note(f,vol,len,type='sine',at=0,to){if(!ac||state==='menu'||quiet)return;const o=ac.createOscillator(),e=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(e).connect(out);o.start(t);o.stop(t+len+.02)}
 function hiss(vol,len,f,type='highpass'){if(!ac||state==='menu'||quiet)return;const o=ac.createBufferSource(),q=ac.createBiquadFilter(),e=ac.createGain(),t=ac.currentTime;o.buffer=noise;q.type=type;q.frequency.value=f;e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(q).connect(e).connect(out);o.start(t,R()*.5);o.stop(t+len)}
 let quiet=false,cn=0,lastCoin=0;
 const buzz=style=>{try{window.Capacitor?.Plugins?.Haptics?.impact({style})?.catch?.(()=>{})}catch(e){}};
 const sfx={coin(){cn=time-lastCoin<.5?Math.min(cn+1,9):0;lastCoin=time;note(880*2**([0,2,4,5,7,9,11,12,14,16][cn]/12),.13,.16,'triangle')},jump(){note(240,.18,.16,'triangle',0,520)},flap(){hiss(.28,.16,700,'bandpass');note(180,.14,.12,'triangle',0,330)},swish(){hiss(.14,.1,2200)},boom(){hiss(.7,.5,500,'lowpass');note(120,.6,.45,'sine',0,30)},close(){note(660,.14,.18,'triangle',0,1320)},bomb(){hiss(.35,.25,420,'lowpass')},win(){[0,4,7,12].forEach((n,i)=>note(440*2**(n/12),.14,.3,'triangle',i*.07))}};
-function music(dt){if(state!=='play'||!ac||quiet)return;nb-=dt;if(nb>0)return;const st=60/(118+Math.min(50,stage*5))/4;nb+=st;if(nb<0)nb=st;const b=bt++%16,bar=(bt>>4)%4,r=[55,55,43.650,49][bar];
- if(b%4===0)note(135,.5,.15,'sine',0,40);if(b%8===4)hiss(.22,.12,1500);if(b%2===0)hiss(.06,.035,8000);if(b%4!==0)note(r*(b%8===7?2:1),.16,st*.9,'sawtooth');if(mode==='fly'&&b%2===0)note(r*4*[1,1.200,1.500,2,1.500,1.200,1.500,2.400][b>>1],.07,.2,'triangle');else if(stage>2&&b%4===2)note(r*8*[1,1.500,1.200,1.780][b>>2],.05,.1,'square')}
+function music(){song?.tick(save.mute||quiet||document.hidden||state==='pause'?'':state==='play'?zone?.k||'run':'calm',stage,Math.min(1,combo/6))}
 
 // ================= Screens and controls
 let sayT=0;function say(a,b){if(quiet)return;const e=$('say');e.textContent=a;if(b){const m=document.createElement('small');m.textContent=b;e.append(m)}e.classList.add('on');sayT=b?1.900:1.050}
@@ -243,14 +245,20 @@ function hud(){const m=state!=='play'&&!(state==='over'&&deadT<.9);$('menu').hid
  const over=state==='over',p=state==='pause';$('play').textContent=p?'Continue':over?'Again':'Play';document.querySelector('#menu h1').style.display=over||p?'none':'';$('menu').style.background=over||p?'#0a0c12a6':'';
  const cell=(l,q,n)=>`<div class="${n?'new':''}">${l}<b>${q.toLocaleString()}</b></div>`;$('res').innerHTML=over?cell('Stage',stage,stage>bestStage)+cell(record?'New best!':'Score',Math.round(score),record)+cell('Coins',save.coins):save.best?cell('Best stage',save.stage)+cell('Best score',save.best)+cell('Coins',save.coins):'';
  $('pick').style.display=p||save.stage<2?'none':'';$('from').textContent='Stage '+save.from;$('less').disabled=save.from<=1;$('more').disabled=save.from>=save.stage;
- $('row').style.display=p?'none':'';const k=SKINS[save.skin],nx=SKINS.findIndex((q,i)=>!save.own.includes(i));$('dot').style.background=k[2];$('skint').textContent=nx>0&&save.coins>=SKINS[nx][1]?`Get ${SKINS[nx][0]}`:nx>0&&save.own.length===1?`${save.coins}/${SKINS[nx][1]} coins`:k[0];$('cam').textContent='Camera: '+(save.cam?'Side':'Behind');$('share').hidden=!save.best}
-function play(){if(state==='over'&&deadT<.9)return;wake();if(state==='pause'){state='play';hud();return}bestStage=save.stage;state='play';zone=null;begin(save.from);hud()}
+ $('row').style.display=p?'none':'';const k=SKINS[save.skin],nx=SKINS.findIndex((q,i)=>!save.own.includes(i));$('dot').style.background=k[2];$('skint').textContent=nx>0&&save.coins>=SKINS[nx][1]?`Get ${SKINS[nx][0]}`:nx>0&&save.own.length===1?`${save.coins}/${SKINS[nx][1]} coins`:k[0];$('name').style.display=$('scores').style.display=p?'none':'';$('dare').textContent=save.rival&&!over?`${save.rival.n} scored ${save.rival.s.toLocaleString()}. Beat it!`:'';$('cam').textContent='Camera: '+(save.cam?'Side':'Behind');$('share').hidden=!save.best}
+const clean=t=>String(t||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12);
+try{const q=new URLSearchParams(location.search),n=clean(q.get('n')),p=Math.floor(+q.get('s'));if(p>0&&p<1e9){save.rival={n:n||'Friend',s:p};keep()}if(location.search)history.replaceState(null,'',location.pathname)}catch(e){}
+function board(){const L=$('list');L.textContent='';const rows=save.scores.map(q=>({...q,me:q===last5}));if(save.rival)rows.push({...save.rival,f:1});rows.sort((a,b)=>b.s-a.s);
+ if(!rows.length)L.textContent='No scores yet. Play one round!';rows.forEach((q,i)=>{const d=document.createElement('div');d.className=q.me?'me':q.f?'fr':'';for(const t of[i+1,(q.n||'Player')+(q.f?' (challenge)':''),q.s.toLocaleString()]){const e=document.createElement('span');e.textContent=t;d.append(e)}L.append(d)});$('board').hidden=false}
+$('scores').onclick=board;$('shut').onclick=()=>{$('board').hidden=true};
+$('name').value=save.name;$('name').oninput=()=>{save.name=clean($('name').value);if(last5)last5.n=save.name;keep()};$('name').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur()};
+function play(){if(state==='over'&&deadT<.9)return;wake();if(state==='pause'){state='play';hud();return}bestStage=save.stage;$('name').blur();$('board').hidden=true;last5=null;state='play';zone=null;begin(save.from);aimScore();hud()}
 function pause(){if(state!=='play')return;state='pause';keep();hud()}
 $('play').onclick=play;$('pause').onclick=pause;$('less').onclick=()=>{save.from=Math.max(1,save.from-1);keep();hud()};$('more').onclick=()=>{save.from=Math.min(save.stage,save.from+1);keep();hud()};
 $('skin').onclick=()=>{const nx=SKINS.findIndex((q,i)=>!save.own.includes(i));if(nx>0&&save.coins>=SKINS[nx][1]){save.coins-=SKINS[nx][1];save.own.push(nx);save.skin=nx}else save.skin=save.own[(save.own.indexOf(save.skin)+1)%save.own.length];dress();keep();hud()};
 $('cam').onclick=()=>{save.cam=save.cam?0:1;keep();if(state==='menu'){zone=null;begin(1)}hud()};
 $('snd').onclick=e=>{save.mute=!save.mute;wake();if(out)out.gain.value=save.mute?0:.4;keep();hud();e.currentTarget.blur()};
-$('share').onclick=async()=>{const o=state==='over',text=`🏃🪽 I reached stage ${o?stage:save.stage} in Run Fly Jump with ${(o?Math.round(score):save.best).toLocaleString()} points! Can you beat me?`,url='https://ali12reza-max.github.io/hello-hills/rush/',done=t=>{$('share').textContent=t;setTimeout(()=>$('share').textContent='Share',1600)};
+$('share').onclick=async()=>{const o=state==='over',text=`🏃🪽 I reached stage ${o?stage:save.stage} in Run Fly Jump with ${(o?Math.round(score):save.best).toLocaleString()} points! Can you beat me?`,url='https://ali12reza-max.github.io/hello-hills/rush/?'+new URLSearchParams({n:save.name||'Friend',s:o?Math.round(score):save.best}),done=t=>{$('share').textContent=t;setTimeout(()=>$('share').textContent='Share',1600)};
  try{const P=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Share;if(P){await P.share({text,url});return}if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e?.name==='AbortError'||/cancel/i.test(e?.message||''))return}
  try{await navigator.clipboard.writeText(text+'\n'+url);done('Copied!')}catch(e){done('Could not copy')}};
 // A swipe acts as soon as the finger has moved far enough; a touch that stays put is a tap. In the air modes every touch counts at once.
@@ -259,7 +267,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play')retur
 cv.addEventListener('pointermove',e=>{if(!t0||t0.id!==e.pointerId)return;const a=e.clientX-t0.x,b=e.clientY-t0.y;if(Math.hypot(a,b)<22)return;if(Math.abs(a)>Math.abs(b))act(a<0?'left':'right');else if(!t0.fly)act(b<0?'up':'down');t0=null});
 cv.addEventListener('pointerup',e=>{if(t0&&t0.id===e.pointerId){if(!t0.fly)act('tap');t0=null}});cv.addEventListener('pointercancel',()=>t0=null);cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 const KEY={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',Space:'tap',ArrowDown:'down',KeyS:'down'};
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'||e.code==='KeyP')return state==='play'?pause():state==='pause'?play():0;if(state!=='play'){if((e.code==='Space'||e.code==='Enter')&&!e.target.closest?.('button')){e.preventDefault();play()}return}if(KEY[e.code]){e.preventDefault();act(KEY[e.code])}});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'||e.code==='KeyP')return state==='play'?pause():state==='pause'?play():0;if(state!=='play'){if((e.code==='Space'||e.code==='Enter')&&!e.target.closest?.('button,input')&&$('board').hidden){e.preventDefault();play()}return}if(KEY[e.code]){e.preventDefault();act(KEY[e.code])}});
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('resize',size);
 
 // A careful robot runner: plays behind the menu and checks that every course can be finished.
@@ -278,8 +286,8 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000,dt=Math.m
  if(state==='play'){slowF+=(raw>.024?1:-1.500);if(slowF<0)slowF=0;if(slowF>70){slowF=0;if(dpr>1){dpr=Math.max(1,dpr-.35);size()}else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false}}}
  try{if(state==='play'||state==='menu'){acc=Math.min(acc+dt,.1);while(acc>1/120){acc-=1/120;if(state==='menu'){quiet=true;const c=got;state='play';bot();update(1/120);got=c;if(state==='over'){state='menu';zone=null;begin(1)}else state='menu';quiet=false}else update(1/120);if(state==='over')break}}
   else if(state==='over'){deadT+=dt;time+=dt;if(y>0||mode!=='run'){vy-=G*dt*.6;y=Math.max(mode==='run'?0:-14,y+vy*dt*.6)}if(deadT>=.9&&deadT-dt<.9)hud()}
-  if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');music(dt);draw(dt);
-  if(state==='play'){$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent='Stage '+stage;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
+  if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');music();draw(dt);
+  if(state==='play'){if(target&&score>target.s){if(target===save.rival){say('You beat '+target.n+'!','');sfx.win();save.rival=null;keep()}else say('New place!',target.n?'You passed '+target.n:'');aimScore()}$('beat').textContent=target?`Beat ${target.n||'Player'} ${target.s.toLocaleString()}`:'';$('score').textContent=Math.round(score).toLocaleString();$('stage').textContent='Stage '+stage;$('coins').textContent='● '+got+(combo?'   ×'+(1+combo*.5):'');const i=KINDS.indexOf(zone.k);$('track').firstChild.style.width=((i+clamp((s-zone.a)/(zone.b-zone.a),0,1))/4*100)+'%'}
  }catch(e){console.error(e)}}
 dpr=Math.min(devicePixelRatio||1,2);size();dress();begin(1);hud();requestAnimationFrame(frame);
 // Small handle for checking the game by script.
