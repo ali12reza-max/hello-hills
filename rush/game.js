@@ -1,7 +1,7 @@
-import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=6';
-import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=2';
+import {LANDS,landmark,GAB,HIP,DOME} from './countries.js?v=7';
+import {ready,photo,swap,facade,wallMat,dressWall,crown,leafMat,setLeaf,treeOf,PEAK,air as skyOf,SKYFRAG} from './photos.js?v=3';
 import * as THREE from './lib/three.module.min.js';
-import{band}from'./music.js?v=8';
+import{band}from'./music.js?v=9';
 import {songOf} from './songs.js?v=3';
 import{world as net}from"./world.js?v=4";
 const $=i=>document.getElementById(i),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,T=Math.PI*2;
