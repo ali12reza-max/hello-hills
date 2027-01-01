@@ -20,9 +20,11 @@ Meet Coco Man, the hero with a coconut for a head. The whole island is thirsty, 
 - Hand out drinks in a row and multiply your points up to ten times.
 - Ten places, from Beach Street and Snow Village to Neon City and Volcano Road.
 - Nine surprises: coconut storms, goats, giant melons, trucks, big wind and more.
-- Two bosses chase you to the finish: King Crab and Mixer Max, who wants a coconut smoothie.
+- Three bosses chase you to the finish: King Crab, Mixer Max, who wants a coconut smoothie, and Madame Ink, a very fancy giant squid.
+- Today's run: one street for the whole world, and a new one every day.
+- Missions that pay coconuts.
 - The game gets harder when you play well.
-- Collect coconuts and unlock 5 looks, from Pirate Coco to Golden Coco.
+- Collect coconuts and unlock 9 looks, from Pirate Coco to Rainbow Coco.
 - Write a nickname and climb the world list.
 - Plays without internet too. No ads, no accounts, no tracking.
 
